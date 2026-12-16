@@ -1,0 +1,78 @@
+{
+  "title": "1956: The Hungarian Revolution",
+  "total_days": 13,
+  "dates": [
+    "Oct 23",
+    "Oct 24",
+    "Oct 25",
+    "Oct 26",
+    "Oct 27",
+    "Oct 28",
+    "Oct 29",
+    "Oct 30",
+    "Oct 31",
+    "Nov 1",
+    "Nov 2",
+    "Nov 3",
+    "Nov 4"
+  ],
+  "phases": {
+    "phase_1": {
+      "name": "The Uprising",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "hand_size": 5,
+      "impulses_per_day": 3
+    },
+    "phase_2": {
+      "name": "Operation Whirlwind",
+      "days": [
+        10,
+        11,
+        12,
+        13
+      ],
+      "hand_size": 4,
+      "impulses_per_day": 4
+    }
+  },
+  "tracks": {
+    "kremlin_alarm": {
+      "min": 0,
+      "max": 10,
+      "initial": 1,
+      "thresholds": {
+        "normal": [
+          0,
+          2
+        ],
+        "escalation": [
+          3,
+          5
+        ],
+        "mobilization": [
+          6,
+          8
+        ],
+        "invasion": [
+          9,
+          10
+        ]
+      }
+    },
+    "legacy": {
+      "min": 0,
+      "max": 20,
+      "initial": 0
+    }
+  }
+}

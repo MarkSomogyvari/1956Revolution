@@ -1,0 +1,176 @@
+{
+  "budapest_nodes": [
+    {
+      "id": "parliament",
+      "name": "Parliament (Kossuth Sq)",
+      "side": "Pest",
+      "neighbors": [
+        "margaret_bridge",
+        "radio_building",
+        "koztarsasag_sq"
+      ],
+      "is_vital": true
+    },
+    {
+      "id": "radio_building",
+      "name": "Radio Building",
+      "side": "Pest",
+      "neighbors": [
+        "parliament",
+        "chain_bridge",
+        "koztarsasag_sq",
+        "corvin_kilian"
+      ]
+    },
+    {
+      "id": "koztarsasag_sq",
+      "name": "Koztarsasag Square (Party HQ)",
+      "side": "Pest",
+      "neighbors": [
+        "parliament",
+        "radio_building",
+        "corvin_kilian"
+      ]
+    },
+    {
+      "id": "corvin_kilian",
+      "name": "Corvin Passage & Kilian Barracks",
+      "side": "Pest",
+      "neighbors": [
+        "radio_building",
+        "koztarsasag_sq",
+        "southern_bridges",
+        "csepel_island"
+      ],
+      "anti_tank_bonus": true
+    },
+    {
+      "id": "csepel_island",
+      "name": "Csepel Island",
+      "side": "Pest",
+      "neighbors": [
+        "corvin_kilian",
+        "southern_bridges"
+      ],
+      "supply_source": true
+    },
+    {
+      "id": "szena_square",
+      "name": "Szena Square",
+      "side": "Buda",
+      "neighbors": [
+        "margaret_bridge",
+        "buda_castle"
+      ],
+      "anti_tank_bonus": true
+    },
+    {
+      "id": "buda_castle",
+      "name": "Buda Castle / Bem Square",
+      "side": "Buda",
+      "neighbors": [
+        "szena_square",
+        "chain_bridge",
+        "moricz_zsigmond"
+      ]
+    },
+    {
+      "id": "moricz_zsigmond",
+      "name": "Moricz Zsigmond Circus",
+      "side": "Buda",
+      "neighbors": [
+        "buda_castle",
+        "southern_bridges"
+      ]
+    }
+  ],
+  "bridges": [
+    {
+      "id": "margaret_bridge",
+      "name": "Margaret Bridge",
+      "connects": [
+        "szena_square",
+        "parliament"
+      ],
+      "initial_state": "open"
+    },
+    {
+      "id": "chain_bridge",
+      "name": "Chain Bridge",
+      "connects": [
+        "buda_castle",
+        "radio_building"
+      ],
+      "initial_state": "open"
+    },
+    {
+      "id": "southern_bridges",
+      "name": "Southern Bridges (Petofi / Szabadsag)",
+      "connects": [
+        "moricz_zsigmond",
+        "corvin_kilian",
+        "csepel_island"
+      ],
+      "initial_state": "open"
+    }
+  ],
+  "hungary_tracks": [
+    {
+      "id": "northeast_track",
+      "name": "Northeast Track",
+      "spaces": [
+        "Zahony Border",
+        "Debrecen",
+        "Miskolc",
+        "Budapest Outskirts"
+      ],
+      "phase1_supply": "Militia/Morale -> Pest",
+      "phase2_spawn_targets": [
+        "parliament",
+        "koztarsasag_sq"
+      ]
+    },
+    {
+      "id": "east_track",
+      "name": "East / Plains Track",
+      "spaces": [
+        "Szolnok",
+        "Kecskemet",
+        "Tokol Airfield",
+        "Budapest Outskirts"
+      ],
+      "phase1_supply": "Rail Disruption",
+      "phase2_spawn_targets": [
+        "corvin_kilian",
+        "csepel_island"
+      ]
+    },
+    {
+      "id": "west_track",
+      "name": "West Track",
+      "spaces": [
+        "Austrian Border",
+        "Gyor",
+        "Komarom",
+        "Budapest Outskirts"
+      ],
+      "phase1_supply": "Supply/Attention -> Szena Sq.",
+      "phase2_spawn_targets": [
+        "szena_square"
+      ]
+    },
+    {
+      "id": "south_track",
+      "name": "South Track",
+      "spaces": [
+        "Pecs",
+        "Szekesfehervar",
+        "Budapest Outskirts"
+      ],
+      "phase1_supply": "Mining/Guerrilla Support",
+      "phase2_spawn_targets": [
+        "moricz_zsigmond"
+      ]
+    }
+  ]
+}

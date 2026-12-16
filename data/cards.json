@@ -1,0 +1,359 @@
+{
+  "revolutionary_deck": [
+    {
+      "id": "R01",
+      "name": "The 16 Points",
+      "wave": "early",
+      "ops": 2,
+      "faction": "Students",
+      "alarm": 1,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Place 1 Student unit at Buda Castle and Parliament. Gain +2 Legacy."
+    },
+    {
+      "id": "R02",
+      "name": "Toppling the Stalin Statue",
+      "wave": "early",
+      "ops": 2,
+      "faction": "Street Fighters",
+      "alarm": 1,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Remove 1 AVH unit from Pest. Gain +1 Legacy and +1 free Mobilize in Corvin/Kilian."
+    },
+    {
+      "id": "R03",
+      "name": "Siege of the Radio Building",
+      "wave": "early",
+      "ops": 3,
+      "faction": "Street Fighters",
+      "alarm": 0,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Immediately assault Radio Building with +2 combat modifier. If captured, gain +2 Legacy."
+    },
+    {
+      "id": "R04",
+      "name": "Pal Maleter Switches Sides",
+      "wave": "early",
+      "ops": 3,
+      "faction": "Army",
+      "alarm": 1,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Flip Corvin/Kilian to Revolutionary control. Place 1 Army unit there; unlock Army faction actions."
+    },
+    {
+      "id": "R05",
+      "name": "Csepel Workers' Council",
+      "wave": "early",
+      "ops": 2,
+      "faction": "Workers",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "Place 2 Workers units on Csepel Island. Gain +1 Supply at Dawn while Csepel is held."
+    },
+    {
+      "id": "R06",
+      "name": "Molotov Cocktails",
+      "wave": "early",
+      "ops": 1,
+      "faction": "Street Fighters",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "Play before combat in any Budapest stronghold: destroy 1 Soviet Armor unit automatically."
+    },
+    {
+      "id": "R07",
+      "name": "Bloody Thursday (Parliament)",
+      "wave": "early",
+      "ops": 2,
+      "faction": "Friction",
+      "alarm": 0,
+      "one_time": true,
+      "is_friction": true,
+      "effect": "AVH opens fire on unarmed crowd. Remove 1 unit from Parliament; place 1 AVH unit in Pest."
+    },
+    {
+      "id": "R08",
+      "name": "AVH Rooftop Snipers",
+      "wave": "early",
+      "ops": 1,
+      "faction": "Friction",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": true,
+      "effect": "Pin 1 Pest stronghold (units cannot move or attack this day) unless you spend 1 Op to clear."
+    },
+    {
+      "id": "R09",
+      "name": "Soviet Tactical Pullback",
+      "wave": "mid",
+      "ops": 3,
+      "faction": "Army",
+      "alarm": -1,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Remove 2 Soviet units from Budapest. Gain 1 free Barricade action on any bridge or stronghold."
+    },
+    {
+      "id": "R10",
+      "name": "Multi-Party System Restored",
+      "wave": "mid",
+      "ops": 2,
+      "faction": "Students",
+      "alarm": 2,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Must control Parliament. Gain +3 Legacy."
+    },
+    {
+      "id": "R11",
+      "name": "Transdanubian National Council",
+      "wave": "mid",
+      "ops": 2,
+      "faction": "Workers",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "Take control of Gyor (West Track). Place 1 Militia at Szena Square and gain +1 Legacy."
+    },
+    {
+      "id": "R12",
+      "name": "Red Cross & Western Press",
+      "wave": "mid",
+      "ops": 2,
+      "faction": "Students",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "If West Track is open, gain +2 Legacy and draw 1 extra card next Dawn."
+    },
+    {
+      "id": "R13",
+      "name": "Koztarsasag Square Lynchings",
+      "wave": "mid",
+      "ops": 3,
+      "faction": "Friction",
+      "alarm": 2,
+      "one_time": true,
+      "is_friction": true,
+      "effect": "Clear all AVH from Koztarsasag Sq., but Alarm +2 and -1 Legacy (international backlash)."
+    },
+    {
+      "id": "R14",
+      "name": "The Suez Crisis",
+      "wave": "mid",
+      "ops": 2,
+      "faction": "Friction",
+      "alarm": 2,
+      "one_time": true,
+      "is_friction": true,
+      "effect": "Western powers distracted by Egypt. Alarm +2. Radio Building no longer discards Soviet AI cards in Phase 2."
+    },
+    {
+      "id": "R15",
+      "name": "Withdrawal from Warsaw Pact",
+      "wave": "late",
+      "ops": 3,
+      "faction": "Students",
+      "alarm": 2,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Must control Parliament. Gain +4 Legacy. Triggers Phase 2 immediately if not already active."
+    },
+    {
+      "id": "R16",
+      "name": "Barricade the Danube",
+      "wave": "late",
+      "ops": 2,
+      "faction": "Street Fighters",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "Flip up to 2 Danube Bridges to Barricaded and add +1 Fortification to Szena Square or Corvin/Kilian."
+    },
+    {
+      "id": "R17",
+      "name": "Miskolc Miners' Sabotage",
+      "wave": "late",
+      "ops": 2,
+      "faction": "Workers",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": false,
+      "effect": "Push the Soviet column on the Northeast Track back 1 space."
+    },
+    {
+      "id": "R18",
+      "name": "Nagy's Final Broadcast",
+      "wave": "late",
+      "ops": 1,
+      "faction": "Students",
+      "alarm": 0,
+      "one_time": true,
+      "is_friction": false,
+      "effect": "Play on Nov 4 if Parliament or Radio Building is held: gain +3 Legacy."
+    },
+    {
+      "id": "R19",
+      "name": "The Tokol Trap",
+      "wave": "late",
+      "ops": 3,
+      "faction": "Friction",
+      "alarm": 0,
+      "one_time": true,
+      "is_friction": true,
+      "effect": "If Tokol Airfield is Soviet-controlled, remove Pal Maleter (Army units suffer -1 combat for rest of game)."
+    },
+    {
+      "id": "R20",
+      "name": "Severed Communications",
+      "wave": "late",
+      "ops": 1,
+      "faction": "Friction",
+      "alarm": 0,
+      "one_time": false,
+      "is_friction": true,
+      "effect": "Discard 1 random card from your hand. Units in Buda and Pest cannot coordinate this day."
+    }
+  ],
+  "soviet_phase1_deck": [
+    {
+      "id": "S01",
+      "name": "AVH Counter-Raid",
+      "strength": 2,
+      "type": "AVH Raid",
+      "target_priority": [
+        "radio_building",
+        "parliament"
+      ],
+      "min_alarm": 0,
+      "effect": "Attack target. If defenders lose, flip control to AVH."
+    },
+    {
+      "id": "S02",
+      "name": "Garrison Patrol",
+      "strength": 2,
+      "type": "Armored Patrol",
+      "target_priority": [
+        "corvin_kilian",
+        "szena_square"
+      ],
+      "min_alarm": 3,
+      "effect": "Move 1 Soviet unit into target. Combat only if Alarm >= 3."
+    },
+    {
+      "id": "S03",
+      "name": "Secret Police Crackdown",
+      "strength": 1,
+      "type": "Country Pressure",
+      "target_priority": [
+        "miskolc",
+        "gyor"
+      ],
+      "min_alarm": 0,
+      "effect": "Place 1 AVH unit on target hub, cutting its Supply pipeline until cleared."
+    },
+    {
+      "id": "S04",
+      "name": "Kremlin Hesitation",
+      "strength": 0,
+      "type": "Political Pause",
+      "target_priority": [],
+      "min_alarm": 0,
+      "effect": "No attack. Withdraw 1 Soviet unit from Budapest to Tokol Airfield. Alarm -1 if Alarm <= 5."
+    },
+    {
+      "id": "S05",
+      "name": "Armored Column on the Boulevard",
+      "strength": 3,
+      "type": "Armored Assault",
+      "target_priority": [
+        "unbarricaded_pest",
+        "corvin_kilian"
+      ],
+      "min_alarm": 3,
+      "effect": "Attack target. Only fires if Alarm >= 3."
+    },
+    {
+      "id": "S06",
+      "name": "Propaganda Jamming",
+      "strength": 1,
+      "type": "Political Pressure",
+      "target_priority": [
+        "radio_building"
+      ],
+      "min_alarm": 0,
+      "effect": "Disable Radio Building for 1 day (no Legacy gain at Twilight)."
+    }
+  ],
+  "soviet_phase2_deck": [
+    {
+      "id": "W01",
+      "name": "Zahony Border Breach",
+      "strength": 3,
+      "type": "Country Advance",
+      "target_priority": [
+        "northeast_track",
+        "east_track"
+      ],
+      "effect": "Advance Northeast and East tracks 1 space. If already at Outskirts, spawn 2 Soviet Armor in Pest."
+    },
+    {
+      "id": "W02",
+      "name": "Seal the Austrian Border",
+      "strength": 3,
+      "type": "Country Advance",
+      "target_priority": [
+        "west_track",
+        "south_track"
+      ],
+      "effect": "Advance West and South tracks 1 space. If Gyor falls, lose -1 Legacy and cut West Supply."
+    },
+    {
+      "id": "W03",
+      "name": "Artillery Barrage",
+      "strength": 4,
+      "type": "Budapest Assault",
+      "target_priority": [
+        "highest_fortification",
+        "corvin_kilian"
+      ],
+      "effect": "Destroy 1 Fortification + 1 unit at target."
+    },
+    {
+      "id": "W04",
+      "name": "Bridgehead Push",
+      "strength": 3,
+      "type": "Bridge Assault",
+      "target_priority": [
+        "open_bridge",
+        "barricaded_bridge"
+      ],
+      "effect": "Clear barricade or flip bridge to Soviet-Controlled and cross."
+    },
+    {
+      "id": "W05",
+      "name": "Encircle Parliament",
+      "strength": 4,
+      "type": "Budapest Assault",
+      "target_priority": [
+        "parliament"
+      ],
+      "effect": "Spawn 1 Soviet Armor adjacent to Parliament and attack immediately."
+    },
+    {
+      "id": "W06",
+      "name": "Kadar's Counter-Government",
+      "strength": 2,
+      "type": "Political Pressure",
+      "target_priority": [],
+      "one_time": true,
+      "effect": "Placed at bottom of Nov 3-4 deck. Lose -2 Legacy; Revolutionary hand size drops to 3 on Nov 4."
+    }
+  ]
+}
