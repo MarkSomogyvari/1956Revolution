@@ -9,7 +9,7 @@ Split vertically by the **Danube River** into **Buda (West)** and **Pest (East)*
 | **Radio Building** | Pest | First flashpoint (Oct 23); heavily guarded by ÁVH. | Controls **International Attention**; broadcasting slows Soviet aggression. |
 | **Corvin Passage & Kilian Barracks** | Pest | Barracks starts neutral/army; flipping brings **Pál Maléter**. | Anti-tank kill-zone; narrow streets give *Street Fighters* a combat bonus against armor. |
 | **Köztársaság Square (Party HQ)** | Pest | ÁVH stronghold that spawns enemy patrols. | Clearing stops ÁVH raids, but triggers high-risk *Lynchings* event (Alarm spike). |
-| **Csepel Island** | Pest (South) | Industrial hub; Workers' Councils generate Supply & Militia. | Hardest stronghold to crack; historically held out past Nov 4. |
+| **Csepel Island** | Pest (South) | Industrial hub; Workers' Councils generate Supply & Rebels. | Hardest stronghold to crack; historically held out past Nov 4. |
 | **Széna Square** | Buda (North) | Controls western transit; receives aid from Győr. | Primary western barricade; guards Margaret Bridge approach. |
 | **Móricz Zsigmond Circus** | Buda (South) | Key southern intersection. | Blocks Soviet flanking maneuvers aimed at Buda's rear and southern bridges. |
 | **Buda Castle / Bem Square** | Buda (Center) | Starting point of Oct 23 student march. | Elevated defensive fallback point overlooking the river. |
@@ -24,7 +24,7 @@ Three bridge nodes link Buda and Pest. Each bridge has three states: **Open**, *
 
 ## 3. Secondary Board: Hungary (4 Radial Tracks)
 Four converging tracks, each with 3 spaces (*Border* → *Regional Hub* → *Budapest Outskirts*):
-1. **Northeast Track:** *Záhony Border* → *Debrecen* → *Miskolc* (Main Soviet invasion highway; Miskolc supplies Militia/Morale in Phase 1).
+1. **Northeast Track:** *Záhony Border* → *Debrecen* → *Miskolc* (Main Soviet invasion highway; Miskolc supplies Rebels/Morale in Phase 1).
 2. **East / Plains Track:** *Szolnok* → *Kecskemét* → *Tököl Airfield* (High-speed tank corridor; Tököl is the Soviet staging ground and Maléter trap).
 3. **West Track:** *Austrian Border* → *Győr* → *Komárom* (Strategic lifeline; Győr supplies Food/Supply and International Attention).
 4. **South Track:** *Pécs* → *Székesfehérvár* (Secondary industrial/mining support; southern Soviet pincer).

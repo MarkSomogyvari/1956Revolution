@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>1956: The Hungarian Revolution — Official Rulebook (A4)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap');
+  @page {
+    size: A4 portrait;
+    margin: 13mm 14mm 15mm 14mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #ffffff;
+    color: #201f1b;
+    font-family: 'IBM Plex Sans', 'Segoe UI', Arial, sans-serif;
+    font-size: 9pt;
+    line-height: 1.42;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cover-banner {
+    background: #232620;
+    color: #f4efe3;
+    border-top: 2mm solid #9a3534;
+    border-bottom: 2mm solid #2d6a4f;
+    padding: 5.5mm 7mm;
+    margin-bottom: 5mm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cover-banner h1 {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 21pt;
+    letter-spacing: 1pt;
+    text-transform: uppercase;
+    margin: 0 0 1mm 0;
+    color: #fbf7ee;
+  }
+  .cover-banner .sub {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 10pt;
+    letter-spacing: 0.7pt;
+    text-transform: uppercase;
+    color: #d6ceb9;
+  }
+  .cover-badge {
+    border: 0.4mm solid #c49a3a;
+    background: #33372e;
+    padding: 2mm 4mm;
+    text-align: center;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 9pt;
+    letter-spacing: 0.6pt;
+    color: #f0d78c;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 12.5pt;
+    letter-spacing: 0.6pt;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: #2f3a2c;
+    border-left: 2.2mm solid #9a3534;
+    padding: 1.4mm 3.5mm;
+    margin: 5mm 0 2.5mm 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-size: 10.5pt;
+    letter-spacing: 0.4pt;
+    text-transform: uppercase;
+    color: #8e2424;
+    border-bottom: 0.35mm solid #c8bfa9;
+    padding-bottom: 0.6mm;
+    margin: 3.5mm 0 1.8mm 0;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 2.2mm 0; }
+  ul, ol { margin: 0 0 2.5mm 0; padding-left: 5.5mm; }
+  li { margin-bottom: 1mm; }
+  li > ul { margin-top: 0.8mm; margin-bottom: 0.8mm; }
+
+  code {
+    font-family: 'IBM Plex Sans', monospace;
+    font-size: 8.3pt;
+    font-weight: 600;
+    background: #efe9d8;
+    border: 0.2mm solid #d2c8af;
+    border-radius: 1mm;
+    padding: 0.1mm 1.1mm;
+    color: #1f1e1a;
+  }
+
+  blockquote.callout {
+    margin: 2.5mm 0 3mm 0;
+    padding: 2.5mm 3.5mm;
+    background: #f5efe0;
+    border: 0.35mm solid #bfb49a;
+    border-left: 1.8mm solid #b58300;
+    font-size: 8.7pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  hr.section-rule {
+    border: none;
+    border-top: 0.35mm solid #cfc6b2;
+    margin: 3.5mm 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2mm 0 3.5mm 0;
+    font-size: 8.2pt;
+    line-height: 1.32;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  thead th {
+    background: #3d4838;
+    color: #f8f5ed;
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.35pt;
+    text-transform: uppercase;
+    padding: 1.6mm 2.2mm;
+    border: 0.25mm solid #2a3126;
+  }
+  tbody td {
+    padding: 1.4mm 2.2mm;
+    border: 0.25mm solid #cfc6b2;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td {
+    background: #f7f3e8;
+  }
+  tbody tr:nth-child(odd) td {
+    background: #ffffff;
+  }
+
+  .player-aid-box {
+    margin-top: 5mm;
+    border: 0.6mm solid #2a2c25;
+    background: #f5efe1;
+    padding: 3.5mm 4.5mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .player-aid-box h3 {
+    margin-top: 0;
+    color: #232620;
+    border-bottom-color: #9a3534;
+  }
+  .aid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5mm;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+  <div class="cover-banner">
+    <div>
+      <h1>1956: The Hungarian Revolution</h1>
+      <div class="sub">Official Tabletop Rulebook &amp; Field Manual &bull; Edition v2.0 (Rebels &amp; Reformist Army)</div>
+    </div>
+    <div class="cover-badge">SOLO WARGAME<br/>OCT 23 &ndash; NOV 4</div>
+  </div>
+
+  <blockquote class="callout"><strong>Players:</strong> 1 (Solo) · <strong>Playing Time:</strong> 30–45 Minutes · <strong>Scale:</strong> 13 Days (October 23 – November 4, 1956)<br/><strong>System:</strong> Card-Driven Urban Siege &amp; Asymmetric Resistance</blockquote>
+<hr class="section-rule" />
+<h2>Historical Premise: The Tragic Legacy Engine</h2>
+<p>On October 23, 1956, 200,000 Hungarian students, workers, and citizens marched through Budapest demanding freedom, free elections, and the withdrawal of Soviet troops. Within days, the communist regime collapsed—until Moscow reversed course and launched <strong>Operation Whirlwind</strong> on November 4, sending armored divisions across the Danube to crush the uprising.</p>
+<p><strong>You cannot defeat the Soviet Union militarily.</strong> Instead, <strong>1956: The Hungarian Revolution</strong> models the strategic dilemma faced by Imre Nagy's government and the street fighters (<em>Pesti srácok</em>): survive until the end of <strong>November 4</strong> while maximizing <strong>Legacy / Resonance</strong>—building political legitimacy, keeping Free Radio Kossuth broadcasting to the world, and holding iconic strongholds when the tanks roll in.</p>
+<hr class="section-rule" />
+<h2>1.0 Components &amp; Piece Inventory</h2>
+<table><thead><tr><th style="text-align:left">Component</th><th style="text-align:center">Quantity</th><th style="text-align:left">Description</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Game Board</strong></td><td style="text-align:center">1</td><td style="text-align:left">Dual-sector map: <strong>Budapest Tactical Sector</strong> (left), <strong>Hungary Strategic Sector</strong> (right), 13-day <strong>Turn Track</strong>, <strong>Kremlin Alarm</strong> (<code>0–10</code>), <strong>Legacy</strong> (<code>0–20</code>), and <strong>Supply</strong> (<code>0–5</code>) tracks.</td></tr><tr><td style="text-align:left"><strong>Revolutionary Cubes</strong> <em>(Finite Pool)</em></td><td style="text-align:center"><strong>21</strong></td><td style="text-align:left"><strong>17</strong> Turquoise <em>(Revolutionary Rebels, Power 1)</em> and <strong>4</strong> Light Green <em>(Reformist Army, Power 2)</em>. <strong>Never exceed the physical pool.</strong></td></tr><tr><td style="text-align:left"><strong>Enemy Discs</strong></td><td style="text-align:center"><strong>24</strong></td><td style="text-align:left"><strong>12</strong> Purple <em>(ÁVH Secret Police, Power 1 — includes 2 Hub Blockades)</em> and <strong>12</strong> Red <em>(Soviet Armor, Power 2 — includes 4 Hungary Track Columns)</em>.</td></tr><tr><td style="text-align:left"><strong>Track Markers</strong></td><td style="text-align:center">4</td><td style="text-align:left">Natural wood cubes for Turn, Kremlin Alarm, Legacy, and Supply.</td></tr><tr><td style="text-align:left"><strong>Bridge Status Tiles</strong></td><td style="text-align:center">3</td><td style="text-align:left">Double-sided tiles for <em>Margaret</em>, <em>Chain</em>, and <em>Southern Bridges</em> (<strong>Open</strong>, <strong>Barricaded</strong>, <strong>Soviet</strong>).</td></tr><tr><td style="text-align:left"><strong>Fortification &amp; Pin Markers</strong></td><td style="text-align:center">~12</td><td style="text-align:left">Cardstock Fortification chits (<code>max 3</code> per stronghold) and <code>PINNED</code> sniper markers.</td></tr><tr><td style="text-align:left"><strong>Hidden Alarm Chits</strong> <em>(Optional)</em></td><td style="text-align:center">3</td><td style="text-align:left">Face-down chits numbered <strong><code>7</code></strong>, <strong><code>8</code></strong>, and <strong><code>9</code></strong> (for historical uncertainty).</td></tr><tr><td style="text-align:left"><strong>Revolutionary Deck</strong></td><td style="text-align:center">20</td><td style="text-align:left"><strong>8 Early</strong> (<code>R01–R08</code>), <strong>6 Mid</strong> (<code>R09–R14</code>), and <strong>6 Late</strong> (<code>R15–R20</code>).</td></tr><tr><td style="text-align:left"><strong>Soviet / ÁVH AI Decks</strong></td><td style="text-align:center">12</td><td style="text-align:left"><strong>6 Phase 1</strong> (<em>Garrison &amp; ÁVH</em>, <code>S01–S06</code>) and <strong>6 Phase 2</strong> (<em>Operation Whirlwind</em>, <code>W01–W06</code>).</td></tr><tr><td style="text-align:left"><strong>Morning Headlines</strong></td><td style="text-align:center">13</td><td style="text-align:left">Date-anchored historical events for <strong>Oct 23 (<code>Day 1</code>)</strong> through <strong>Nov 4 (<code>Day 13</code>)</strong>.</td></tr><tr><td style="text-align:left"><strong>Six-Sided Die (<code>1d6</code>)</strong></td><td style="text-align:center">1</td><td style="text-align:left">Used for Revolutionary Assaults and Soviet/ÁVH Attacks.</td></tr></tbody></table>
+<blockquote class="callout"><strong>Finite Cube Pool &amp; Stacking Limit:</strong> Your 21 Revolutionary cubes (<code>17</code> Rebels + <code>4</code> Army) are a hard physical limit. <strong>No Budapest stronghold may hold more than 4 Revolutionary cubes</strong> at any time.</blockquote>
+<hr class="section-rule" />
+<h2>2.0 Board Anatomy &amp; Setup (October 23, 1956)</h2>
+<h3>2.1 Initial Board Setup</h3>
+<p>Place pieces on the board before Day 1 begins (<code>8</code> Rebels on board, <code>9</code> in pool; <code>4</code> Army locked):</p>
+<table><thead><tr><th style="text-align:left">Location</th><th style="text-align:left">Side / Track</th><th style="text-align:left">Initial Control</th><th style="text-align:left">Starting Units</th><th style="text-align:left">Special Traits</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Buda Castle / Bem Sq.</strong></td><td style="text-align:left">Buda</td><td style="text-align:left">Revolutionary</td><td style="text-align:left"><code>2</code> Rebels</td><td style="text-align:left">Starting march hub</td></tr><tr><td style="text-align:left"><strong>Széna Square</strong></td><td style="text-align:left">Buda</td><td style="text-align:left">Revolutionary</td><td style="text-align:left"><code>1</code> Rebel</td><td style="text-align:left">Anti-Tank (<code>+1</code> vs Armor); West Lifeline entry</td></tr><tr><td style="text-align:left"><strong>Móricz Zsigmond Circus</strong></td><td style="text-align:left">Buda</td><td style="text-align:left">Revolutionary</td><td style="text-align:left"><code>1</code> Rebel</td><td style="text-align:left">Guards southern bridges</td></tr><tr><td style="text-align:left"><strong>Parliament (Kossuth Sq.)</strong></td><td style="text-align:left">Pest</td><td style="text-align:left">Revolutionary</td><td style="text-align:left"><code>1</code> Rebel</td><td style="text-align:left"><strong>Vital</strong> (loss = instant defeat); needed for Reforms</td></tr><tr><td style="text-align:left"><strong>Csepel Island</strong></td><td style="text-align:left">Pest</td><td style="text-align:left">Revolutionary</td><td style="text-align:left"><code>2</code> Rebels</td><td style="text-align:left">Supply origin; Workers tag mobilizes <code>2x</code> here</td></tr><tr><td style="text-align:left"><strong>Corvin / Kilian Barracks</strong></td><td style="text-align:left">Pest</td><td style="text-align:left">Neutral</td><td style="text-align:left"><code>1</code> Rebel</td><td style="text-align:left">Anti-Tank (<code>+1</code> vs Armor); Maléter flips via <code>R04</code></td></tr><tr><td style="text-align:left"><strong>Radio Building</strong></td><td style="text-align:left">Pest</td><td style="text-align:left">ÁVH</td><td style="text-align:left"><code>2</code> ÁVH</td><td style="text-align:left">Generates <code>+1 Legacy</code> at Twilight when held</td></tr><tr><td style="text-align:left"><strong>Köztársaság Sq. (Party HQ)</strong></td><td style="text-align:left">Pest</td><td style="text-align:left">ÁVH</td><td style="text-align:left"><code>2</code> ÁVH</td><td style="text-align:left">Urban ÁVH stronghold</td></tr><tr><td style="text-align:left"><strong>Margaret, Chain &amp; Southern Bridges</strong></td><td style="text-align:left">Danube</td><td style="text-align:left">—</td><td style="text-align:left"><strong>Open</strong></td><td style="text-align:left">Connect Buda &amp; Pest</td></tr><tr><td style="text-align:left"><strong>Hungary Tracks (<code>NE</code>, <code>E</code>, <code>W</code>, <code>S</code>)</strong></td><td style="text-align:left">Country</td><td style="text-align:left">NE, W, S Held; E Unheld</td><td style="text-align:left">Columns on space <code>0</code> (<em>Záhony</em>, <em>Szolnok</em>, <em>Austrian Border</em>, <em>Pécs</em>)</td><td style="text-align:left">Győr (<code>W</code>) &amp; Miskolc (<code>NE</code>) supply Budapest</td></tr></tbody></table>
+<h3>2.2 Markers &amp; Decks Setup</h3>
+<ol>
+<li><strong>Tracks:</strong> Set <strong>Turn Marker</strong> to <code>Day 1 (Oct 23)</code>, <strong>Kremlin Alarm</strong> to <strong><code>1</code></strong>, <strong>Legacy</strong> to <strong><code>0</code></strong>, and <strong>Supply</strong> to <strong><code>2</code></strong> <em>(maximum <code>5</code>)</em>. Keep <strong>Reformist Army</strong> marked <em>Locked</em> until <code>R04</code> is played.</li>
+<li><strong>Hidden Invasion Threshold:</strong> Shuffle the <strong><code>7</code></strong>, <strong><code>8</code></strong>, and <strong><code>9</code></strong> chits face-down, draw one blindly, and place it face-down on the Kremlin Alarm track (<code>9</code> is standard without hidden variance).</li>
+<li><strong>Revolutionary Deck:</strong> Shuffle only the <strong>8 Early cards (<code>R01–R08</code>)</strong> as the starting Draw Deck. Set <strong>Mid (<code>R09–R14</code>)</strong> and <strong>Late (<code>R15–R20</code>)</strong> aside.</li>
+<li><strong>Soviet AI Deck:</strong> Shuffle the <strong>6 Phase 1 cards (<code>S01–S06</code>)</strong>. Set Phase 2 (<code>W01–W06</code>) aside.</li>
+</ol>
+<hr class="section-rule" />
+<h2>3.0 Card Anatomy</h2>
+<h3>3.1 Revolutionary Player Cards</h3>
+<ul>
+<li><strong>Ops Value (<code>1–3</code>):</strong> Action Points spent on the Revolutionary Action Menu (Section 5.0).</li>
+<li><strong>Faction Tag:</strong> <em>Students</em>, <em>Street Fighters</em>, <em>Workers</em>, <em>Army</em>, or <em>Friction</em>. Faction tags represent who is leading the impulse and grant special Ops bonuses or discounts (Section 5.0).</li>
+<li><strong>Event Text &amp; Star (<code>*</code>):</strong> Historical effect when played as an Event. One-Time cards are <strong>removed from the game</strong> after their Event resolves.</li>
+<li><strong>Kremlin Alarm Icon (<code>+1</code>, <code>+2</code>, <code>-1</code>):</strong> Adjusts Kremlin Alarm immediately when played as an <strong>Event</strong>.</li>
+<li><strong>Friction / Crisis Cards (<code>!</code>):</strong> (<code>R07</code>, <code>R08</code>, <code>R13</code>, <code>R14</code>, <code>R19</code>, <code>R20</code>). If played for <strong>Ops</strong>, their negative Event fires first! To avoid the penalty, discard them via <strong>Emergency Reserve</strong> and pay <strong><code>1 Supply</code></strong>.</li>
+</ul>
+<h3>3.2 Soviet / ÁVH AI Cards</h3>
+<ul>
+<li><strong>Strength (<code>0–4</code>):</strong> Combat modifier or pressure intensity.</li>
+<li><strong>Minimum Alarm (<code>min_alarm</code>):</strong> In Phase 1, <code>S02</code> and <code>S05</code> require <code>Kremlin Alarm &gt;= 3</code>. If Alarm is <code>0–2</code>, they stand down with no attack.</li>
+<li><strong>Target Priority:</strong> Deterministic 2-step tiebreaker (<code>[primary, secondary]</code>).</li>
+</ul>
+<hr class="section-rule" />
+<h2>4.0 Sequence of Play (The Daily Loop)</h2>
+<h3>4.1 Step 1: Dawn &amp; Supply</h3>
+<ol>
+<li><strong>Advance Day &amp; Reset Daily Flags:</strong> Advance Turn Marker 1 day. Clear all <code>PINNED</code> markers, <em>Radio Jammed</em>, <em>Buda–Pest Severed</em>, and the <code>1/day</code> Political Reform limit.</li>
+<li><strong>Inject Card Waves:</strong><ul><li><strong>Day 4 (Oct 26):</strong> Shuffle <strong>Mid-wave (<code>R09–R14</code>)</strong> into the Revolutionary Draw Deck.</li><li><strong>Day 8 (Oct 30):</strong> Shuffle <strong>Late-wave (<code>R15–R20</code>)</strong> into the Revolutionary Draw Deck.</li><li><strong>Day 12 (Nov 3):</strong> Insert <strong><code>W06 Kádár's Counter-Government</code></strong> at the bottom of the Phase 2 Soviet AI Draw Deck <em>(if still unplayed on Day 13 Dawn, move it to the top)</em>.</li></ul></li>
+<li><strong>Collect Supply &amp; Rebels</strong> <em>(Supply is capped at <strong><code>5</code></strong>)</em>:<ul><li><strong>West Track (Győr):</strong> Gain <strong><code>+1 Supply</code></strong> if Győr is controlled, unblocked, and Soviet column <code>position &lt; 1</code>.</li><li><strong>Csepel Workers' Council (<code>R05</code>):</strong> Gain <strong><code>+1 Supply</code></strong> if <code>R05</code> is active and <em>Csepel Island</em> is controlled.</li><li><strong>Miskolc Workers' Train (Phase 1, Even Days 2/4/6/8):</strong> If <em>Miskolc</em> is controlled, unblocked, and Soviet column <code>position &lt; 2</code>, place <strong><code>+1</code> Rebel cube</strong> on <em>Csepel Island</em> (respecting the 4-cube cap &amp; pool).</li></ul></li>
+<li><strong>Refill Hand:</strong><ul><li><strong>Phase 1 (Oct 23–31):</strong> <strong>5 cards</strong></li><li><strong>Phase 2 (Nov 1–4):</strong> <strong>4 cards</strong> (<strong>3 cards</strong> on Nov 4 if <code>W06</code> fired)</li><li><em>(Add <code>+1</code> card if <code>R12</code> granted a next-Dawn bonus.)</em></li></ul></li>
+</ol>
+<h3>4.2 Step 2: Morning Headline</h3>
+<p>Reveal and resolve the date's Headline:</p>
+<table><thead><tr><th style="text-align:center">Day</th><th style="text-align:left">Date</th><th style="text-align:left">Headline</th><th style="text-align:left">Tactical Effect</th></tr></thead><tbody><tr><td style="text-align:center"><strong>1</strong></td><td style="text-align:left">Oct 23</td><td style="text-align:left"><strong>Students Gather at Bem Statue</strong></td><td style="text-align:left"><code>+1</code> Rebel at <em>Parliament</em>; <code>+1</code> ÁVH at <em>Radio Building</em>.</td></tr><tr><td style="text-align:center"><strong>2</strong></td><td style="text-align:left">Oct 24</td><td style="text-align:left"><strong>Imre Nagy Named Prime Minister</strong></td><td style="text-align:left"><code>+1</code> Rebel at <em>Corvin/Kilian</em>; <code>+1</code> Soviet Armor at <em>Köztársaság Sq.</em></td></tr><tr><td style="text-align:center"><strong>3</strong></td><td style="text-align:left">Oct 25</td><td style="text-align:left"><strong>Bloody Thursday at Kossuth Sq.</strong></td><td style="text-align:left">Kremlin Alarm <strong><code>+1</code></strong>; <code>+1</code> ÁVH at <em>Köztársaság Sq.</em></td></tr><tr><td style="text-align:center"><strong>4</strong></td><td style="text-align:left">Oct 26</td><td style="text-align:left"><strong>General Strike Spreads Nationwide</strong></td><td style="text-align:left">Mid wave enters deck; <code>+1</code> Rebel at <em>Csepel Island</em>; <strong><code>+1</code> Supply</strong> (max 5).</td></tr><tr><td style="text-align:center"><strong>5</strong></td><td style="text-align:left">Oct 27</td><td style="text-align:left"><strong>National Unity Cabinet Formed</strong></td><td style="text-align:left"><strong><code>+1</code> Legacy</strong> if <em>Parliament</em> held; <code>+1</code> Rebel at <em>Széna Sq.</em> (if held).</td></tr><tr><td style="text-align:center"><strong>6</strong></td><td style="text-align:left">Oct 28</td><td style="text-align:left"><strong>Ceasefire &amp; Dissolution of ÁVH</strong></td><td style="text-align:left">Remove <code>1</code> ÁVH unit from Budapest; Kremlin Alarm <strong><code>+1</code></strong>.</td></tr><tr><td style="text-align:center"><strong>7</strong></td><td style="text-align:left">Oct 29</td><td style="text-align:left"><strong>Soviet Armor Pulls Back</strong></td><td style="text-align:left">Remove <code>1</code> Soviet Armor unit from Budapest (to Tököl).</td></tr><tr><td style="text-align:center"><strong>8</strong></td><td style="text-align:left">Oct 30</td><td style="text-align:left"><strong>Battle for Köztársaság Square</strong></td><td style="text-align:left">Late wave enters deck; <strong><code>+1</code> Legacy</strong> if <em>Radio Building</em> held.</td></tr><tr><td style="text-align:center"><strong>9</strong></td><td style="text-align:left">Oct 31</td><td style="text-align:left"><strong>Moscow Votes for Intervention</strong></td><td style="text-align:left">Kremlin Alarm <strong><code>+1</code></strong>. Phase 2 begins tonight if not yet active.</td></tr><tr><td style="text-align:center"><strong>10</strong></td><td style="text-align:left">Nov 1</td><td style="text-align:left"><strong>Neutrality Proclaimed at the UN</strong></td><td style="text-align:left"><strong><code>+1</code> Legacy</strong> if <em>Parliament</em> held; Northeast Track advances <code>1</code> space.</td></tr><tr><td style="text-align:center"><strong>11</strong></td><td style="text-align:left">Nov 2</td><td style="text-align:left"><strong>Armored Ring Tightens</strong></td><td style="text-align:left">East Track advances <code>1</code> space; <strong><code>+1</code> Supply</strong> (max 5) if West Track (<em>Győr</em>) is open.</td></tr><tr><td style="text-align:center"><strong>12</strong></td><td style="text-align:left">Nov 3</td><td style="text-align:left"><strong>Parley at Tököl Airfield</strong></td><td style="text-align:left">Insert <code>W06</code> into Phase 2 deck. If Soviet column is at <em>Tököl Airfield</em>, <strong>Pál Maléter is arrested</strong> (Army drops to Power <code>1</code>); South Track advances <code>1</code>.</td></tr><tr><td style="text-align:center"><strong>13</strong></td><td style="text-align:left">Nov 4</td><td style="text-align:left"><strong>Operation Whirlwind Unleashed</strong></td><td style="text-align:left"><em>Margaret Bridge</em> shifts 1 step toward Soviet (<code>Barricaded -&gt; Open -&gt; Soviet</code>; <strong>if already Soviet</strong>, place <code>+1</code> Soviet Armor at <em>Parliament</em>); <code>+1</code> Soviet Armor at <em>Corvin/Kilian</em>.</td></tr></tbody></table>
+<h3>4.3 Step 3: Action Impulses</h3>
+<p>Play <strong>3 Impulses/day</strong> in Phase 1, or <strong>4 Impulses/day</strong> in Phase 2:</p>
+<ol>
+<li><strong>Player Impulse:</strong> Play 1 card for <strong>Ops</strong>, <strong>Event</strong>, or <strong>Emergency Reserve</strong> (discard for <code>1 Op</code>; non-Friction clears 1 condition or gains <code>+1 Supply</code> up to cap 5; Friction requires spending <code>1 Supply</code> to suppress its negative event). If hand is empty, Pass for <code>+1 Supply</code> (max 5).</li>
+<li><strong>Soviet AI Impulse:</strong> Flip top card of active Soviet AI Deck and resolve it (Section 7.0).</li>
+</ol>
+<h3>4.4 Step 4: Twilight &amp; Attrition</h3>
+<ol>
+<li><strong>Bridge Isolation Check:</strong> Trace supply from <em>Csepel Island</em> (if held) and <em>Széna Square</em> (if held AND Győr open) through Revolutionary strongholds and <strong>Open</strong> bridges. Lose <code>ceil(isolated / 2)</code> <strong>Supply</strong>; if short, lose all remaining Supply and remove <code>1</code> Revolutionary cube from an Isolated stronghold.</li>
+<li><strong>Radio Building Check:</strong> If <em>Radio Building</em> is held and not jammed: gain <strong><code>+1 Legacy</code></strong>. In Phase 2 (unless <code>R14</code> fired), discard <code>1</code> Soviet AI card from the deck (not <code>W06</code> if another card is available).</li>
+</ol>
+<h3>4.5 Step 5: Night Check &amp; Phase 2 Transition</h3>
+<ol>
+<li>Check <strong>Immediate Defeat</strong> conditions (Section 8.1).</li>
+<li><strong>Phase 2 Transition:</strong> At the end of <strong>Oct 31 (<code>Day 9</code>)</strong> OR if <strong>Kremlin Alarm &gt;= threshold</strong> (<code>9</code>, or hidden <code>7/8/9</code> chit):<ul><li>Set <strong>Phase = 2</strong> (<code>4 Impulses/day</code>, hand size <code>4</code>).</li><li>Shuffle any remaining Mid/Late Revolutionary cards into your Draw Deck.</li><li>Replace the Soviet AI Deck with <strong>Phase 2 (<code>W01–W05</code> shuffled; keep <code>W06</code> set aside until Day 12 Dawn)</strong>.</li><li>Advance <strong>Northeast</strong> and <strong>East</strong> Soviet columns to at least space <code>1</code> (<em>Debrecen</em> and <em>Kecskemét</em>).</li></ul></li>
+<li>After <strong>Day 13 (<code>Nov 4</code>)</strong>, proceed to <strong>Final Legacy Scoring</strong> (Section 8.2).</li>
+</ol>
+<hr class="section-rule" />
+<h2>5.0 Revolutionary Action Menu (Spending Ops)</h2>
+<table><thead><tr><th style="text-align:left">Action</th><th style="text-align:center">Base Cost</th><th style="text-align:left">Rules &amp; Limits</th><th style="text-align:left">Faction Tag Bonus</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Mobilize</strong></td><td style="text-align:center"><strong>1 Op</strong></td><td style="text-align:left">Place <strong>1 Rebel cube</strong> in any Revolutionary stronghold (<code>max 4</code> cubes/node, subject to pool), OR clear an ÁVH blockade on a Hungary Regional Hub.</td><td style="text-align:left"><strong>Workers:</strong> Place <strong>2 Rebels</strong> in <em>Csepel Island</em>, or gain <code>+1 Supply</code> (max 5) when clearing a Hub. <strong>Army</strong> <em>(if unlocked)</em>: Place <strong>1 Army cube</strong> instead of a Rebel.</td></tr><tr><td style="text-align:left"><strong>Move / Reinforce</strong></td><td style="text-align:center"><strong>1 Op</strong></td><td style="text-align:left">Move <strong>up to 2 cubes</strong> from an unpinned node to an adjacent node across an <strong>Open</strong> bridge (<code>max 4</code> at destination). Blocked across Danube if <code>R20</code> active.</td><td style="text-align:left"><strong>Street Fighters:</strong> May cross <strong>Barricaded</strong> bridges.</td></tr><tr><td style="text-align:left"><strong>Barricade</strong></td><td style="text-align:center"><strong>1 Op</strong></td><td style="text-align:left">Flip an <strong>Open</strong> bridge to <strong>Barricaded</strong>, OR add <strong><code>+1</code> Fortification</strong> (<code>max 3</code>) to a Revolutionary stronghold.</td><td style="text-align:left">—</td></tr><tr><td style="text-align:left"><strong>Assault / Ambush</strong></td><td style="text-align:center"><strong>2 Ops</strong></td><td style="text-align:left">Attack an enemy-occupied node (Section 6.1). Requires local unpinned cubes OR adjacent connected unpinned Revolutionary stronghold.</td><td style="text-align:left"><strong>Street Fighters:</strong> Costs <strong>1 Op</strong> and gains <strong><code>+2</code> combat</strong> in <em>Corvin/Kilian</em> or <em>Széna Square</em>. <strong>Army</strong> <em>(if unlocked)</em>: <strong><code>+1</code> combat</strong>.</td></tr><tr><td style="text-align:left"><strong>Political Reform</strong></td><td style="text-align:center"><strong>2 Ops</strong></td><td style="text-align:left">Requires <strong>Parliament</strong> held &amp; unpinned. Gain <strong><code>+2 Legacy</code></strong>, <strong>Kremlin Alarm <code>+1</code></strong>. Limit: <code>1/day</code>, <code>3/campaign</code>.</td><td style="text-align:left"><strong>Students:</strong> Costs <strong>1 Op</strong>.</td></tr><tr><td style="text-align:left"><strong>Sabotage Railways</strong></td><td style="text-align:center"><strong>1 Op</strong></td><td style="text-align:left">Push a Soviet column <strong>back 1 space</strong> on any Hungary track (<code>position &gt; 0</code>).</td><td style="text-align:left"><strong>Workers:</strong> Also clears an ÁVH blockade on that track.</td></tr></tbody></table>
+<hr class="section-rule" />
+<h2>6.0 Combat &amp; Outskirts Breaches</h2>
+<h3>6.1 Revolutionary Assault Formula</h3>
+<p><code>Total Attack = 1d6 + Local Rev Strength + Local Fortifications + Support (+1) + Modifiers</code></p>
+<ul>
+<li><strong>Local Rev Strength:</strong> <code>1</code> per Rebel cube; <code>2</code> per Army cube (<code>1</code> if Pál Maléter was arrested).</li>
+<li><strong>Target Defense:</strong> <code>4 + Enemy Strength</code> (<code>1</code> per ÁVH, <code>2</code> per Soviet Armor).</li>
+<li><strong>Hit (<code>Total Attack &gt;= Target Defense</code>):</strong> Remove <code>1</code> Enemy unit (ÁVH first; <code>2</code> units on <code>Target Defense + 3</code>). If cleared, flip control to Revolutionary (advance <code>1</code> supporting cube if empty).</li>
+<li><strong>Miss:</strong> On a natural <code>1</code> or <code>2</code>, lose <code>1</code> local Revolutionary cube (if any).</li>
+</ul>
+<h3>6.2 Soviet / ÁVH Attack Formula</h3>
+<p><code>Enemy Attack = 1d6 + Card Strength + Soviet Tanks in Space (max +2)</code> <code>Revolutionary Defense = 3 + Local Rev Strength + Local Fortifications</code></p>
+<ul>
+<li><strong>Hit (<code>Enemy Attack &gt;= Revolutionary Defense</code>):</strong><ul><li>If Fortifications &gt; 0: remove <code>1</code> Fortification <em>(on <code>Defense + 4</code>, remove <code>1</code> Fortification AND <code>1</code> Revolutionary cube)</em>.</li><li>If Fortifications == 0: remove <code>1</code> Revolutionary cube.</li><li><strong>Control Flip:</strong> If <code>0</code> Revolutionary cubes remain, the stronghold flips to Soviet/ÁVH control and <strong>all Fortifications there are immediately removed</strong>.</li></ul></li>
+</ul>
+<h3>6.3 Outskirts Breach Spillover (Phase 2)</h3>
+<p>When <code>W01</code> or <code>W02</code> advances a Hungary track already at its Outskirts space, find the first non-Soviet stronghold along its path (fallback: <em>Parliament</em>), place <code>1</code> Soviet Armor there, and resolve a Strength-3 Soviet Attack:</p>
+<ul>
+<li><strong>Northeast:</strong> <code>Köztársaság Sq. -&gt; Parliament</code></li>
+<li><strong>East:</strong> <code>Corvin/Kilian -&gt; Radio Building -&gt; Parliament</code></li>
+<li><strong>West:</strong> <code>Széna Square -&gt; Parliament</code></li>
+<li><strong>South:</strong> <code>Móricz Circus -&gt; Buda Castle -&gt; Parliament</code></li>
+</ul>
+<hr class="section-rule" />
+<h2>7.0 Soviet / ÁVH AI Card Reference</h2>
+<p><em>(See <code>data/cards.json</code> for full machine-readable priorities.)</em></p>
+<ul>
+<li><strong>Phase 1 (<code>S01–S06</code>):</strong> <code>S02</code> and <code>S05</code> stand down if <code>Alarm &lt; 3</code>.</li>
+<li><strong>Phase 2 (<code>W01–W06</code>):</strong> <code>W01–W05</code> form the initial Phase 2 deck. <strong><code>W06</code> (<em>Kádár's Counter-Government</em>)</strong> is held aside until <strong>Day 12 (Nov 3) Dawn</strong>, then placed at the bottom of the deck (or top on Day 13 Dawn if unplayed).</li>
+</ul>
+<hr class="section-rule" />
+<h2>8.0 Winning, Losing &amp; Final Legacy Scoring</h2>
+<h3>8.1 Immediate Defeat</h3>
+<ol>
+<li><strong>Parliament Falls</strong> to Soviet or ÁVH control.</li>
+<li><strong>Total Collapse:</strong> <code>0</code> Budapest strongholds remain Revolutionary-controlled.</li>
+<li><strong>Premature Suppression:</strong> <strong>Kremlin Alarm reaches <code>10</code></strong> before Oct 31 (<code>Day &lt; 9</code>).</li>
+</ol>
+<h3>8.2 End-of-Campaign Scoring (End of Nov 4)</h3>
+<p>Add <strong>Stronghold Defiance Bonuses</strong> to your Legacy track:</p>
+<ul>
+<li><strong>Corvin/Kilian:</strong> <code>+2</code> | <strong>Széna Square:</strong> <code>+2</code> | <strong>Csepel Island:</strong> <code>+2</code> | <strong>Radio Building:</strong> <code>+1</code> | <strong>Győr Open:</strong> <code>+1</code></li>
+</ul>
+<table><thead><tr><th style="text-align:center">Total Legacy</th><th style="text-align:left">Historical Rating</th></tr></thead><tbody><tr><td style="text-align:center"><strong>0 – 3</strong></td><td style="text-align:left"><em>Silent Suppression</em></td></tr><tr><td style="text-align:center"><strong>4 – 7</strong></td><td style="text-align:left"><em>Flickering Flame</em></td></tr><tr><td style="text-align:center"><strong>8 – 12</strong></td><td style="text-align:left"><em>Defiant Memory</em></td></tr><tr><td style="text-align:center"><strong>13 – 17</strong></td><td style="text-align:left"><em>Historic Democratic Breakthrough</em></td></tr><tr><td style="text-align:center"><strong>18+</strong></td><td style="text-align:left"><em>Immortal Beacon of 1956</em></td></tr></tbody></table>
+
+
+  <div class="player-aid-box">
+    <h3>Back-Cover Quick Combat &amp; Twilight Player Aid</h3>
+    <div class="aid-grid">
+      <div>
+        <strong>Revolutionary Assault (2 Ops / Street Fighters 1 Op):</strong><br/>
+        <code>1d6 + Local Rebels (1 ea) + Army (2 ea, 1 if Maléter arrested) + Fortifications + Adj Support (+1) + Modifiers</code><br/>
+        vs. Target Defense <code>4 + ÁVH (1 ea) + Soviet Armor (2 ea)</code>.<br/>
+        Hit &rarr; remove 1 Enemy (2 on +3 margin). Nat <code>1</code> or <code>2</code> miss &rarr; lose 1 local cube.
+      </div>
+      <div>
+        <strong>Soviet / ÁVH Attack &amp; Twilight:</strong><br/>
+        Enemy rolls <code>1d6 + Card Str + Local Soviet Tanks (max +2)</code> vs. <code>3 + Local Rev Str + Fortifications</code>.<br/>
+        Hit damages Fortification first; if Fort = 0, removes 1 Rev cube. <strong>If flipped to Enemy, clear ALL Fortifications.</strong><br/>
+        <strong>Twilight:</strong> Supply loss = <code>ceil(Isolated / 2)</code>. Radio held &amp; unjammed = <code>+1 Legacy</code> (+ discard 1 Phase 2 AI card).
+      </div>
+    </div>
+  </div>
+</body>
+</html>

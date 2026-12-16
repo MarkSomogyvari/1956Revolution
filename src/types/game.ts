@@ -19,15 +19,9 @@ export type HungaryTrackId =
 export type RevFaction = 'Students' | 'Street Fighters' | 'Workers' | 'Army';
 export type CardFaction = RevFaction | 'Friction';
 
-export type UnitType =
-  | 'students'
-  | 'fighters'
-  | 'workers'
-  | 'army'
-  | 'avh'
-  | 'soviet';
+export type UnitType = 'militia' | 'army' | 'avh' | 'soviet';
 
-export type RevUnitType = 'students' | 'fighters' | 'workers' | 'army';
+export type RevUnitType = 'militia' | 'army';
 export type EnemyUnitType = 'avh' | 'soviet';
 
 export type BridgeState = 'open' | 'barricaded' | 'soviet';
@@ -121,7 +115,7 @@ export interface HungaryTrackState {
   /** Whether AVH secret police have blockaded the regional hub */
   avhBlockade: boolean;
   phase1Supply: string;
-  phase2SpawnTargets: BudapestNodeId[];
+  spilloverPath: BudapestNodeId[];
 }
 
 export type OpsActionType =
@@ -264,7 +258,7 @@ export type TabletopEvent =
   | { type: 'CARD_STAGE_FLIP' }
   | { type: 'CARD_STAGE_CLEAR' }
   | { type: 'DRAW_SOVIET_CARD'; cardId: string }
-  | { type: 'INJECT_SOVIET_CARD'; cardId: string; positionIndex: number }
+  | { type: 'INJECT_SOVIET_CARD'; cardId: string; positionIndex: number; moveIfPresent?: boolean }
   | { type: 'DISCARD_SOVIET_CARD'; cardId: string }
   | { type: 'REMOVE_SOVIET_CARD'; cardId: string }
   | { type: 'ADD_UNITS'; nodeId: BudapestNodeId; unitType: UnitType; count: number }

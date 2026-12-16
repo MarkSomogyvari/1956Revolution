@@ -70,7 +70,9 @@ export function TabletopHeader({
           <span className="font-ui-display text-[11px] uppercase tracking-wider text-[#c2c6b0]">
             Supply
           </span>
-          <span className="font-ui-display text-sm font-bold text-[#f2ede2]">{state.supply}</span>
+          <span className="font-ui-display text-sm font-bold text-[#f2ede2]">
+            {state.supply} / {CONFIG_DATA.tracks.supply.max}
+          </span>
         </div>
 
         <button

@@ -10,13 +10,13 @@ import {
   getTotalEnemyUnits,
   getTotalRevUnits,
   isTrackAtOutskirts,
+  resolveMobilizeUnitType,
 } from '../src/engine/boardHelpers';
 import {
   PlanResult,
   applyEvent,
   canPlayCardAsEvent,
   createInitialState,
-  factionToUnitType,
   getOpsActionCost,
   planClearPinnedWithSupply,
   planDawnAndHeadline,
@@ -86,8 +86,7 @@ function getLegalOpsCommands(state: GameState) {
 
   // Mobilize
   if (ops >= getOpsActionCost(state, 'mobilize')) {
-    let unitType = factionToUnitType(session.faction);
-    if (unitType === 'army' && !state.flags.armyUnlocked) unitType = 'fighters';
+    const unitType = resolveMobilizeUnitType(state, session.faction);
     for (const nodeId of ALL_NODES) {
       if (state.nodes[nodeId].control === 'revolutionary' && canAddRevUnitsToNode(state, nodeId, unitType)) {
         cmds.push({ type: 'mobilize', nodeId });

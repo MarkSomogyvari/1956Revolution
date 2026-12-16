@@ -27,6 +27,7 @@ export function WoodenCube({
 }: WoodenCubeProps) {
   const meta = UNIT_META[unitType];
   const dim = isFiveBlock ? size + 6 : size;
+  const isDisc = meta.shape === 'disc';
 
   return (
     <span
@@ -36,22 +37,22 @@ export function WoodenCube({
         width: dim,
         height: dim,
         backgroundColor: meta.color,
-        borderRadius: isFiveBlock ? 3 : 2.5,
+        borderRadius: isDisc ? '9999px' : isFiveBlock ? 3 : 2.5,
         border: '1px solid rgba(0, 0, 0, 0.36)',
         boxShadow: `inset 1px 1px 0 rgba(255, 255, 255, 0.36), 0 2px 0 ${meta.dark}, 1px 2px 3px rgba(0, 0, 0, 0.42)`,
-        transform: `rotate(${rotation}deg)`,
+        transform: isDisc ? undefined : `rotate(${rotation}deg)`,
       }}
     >
       {unitType === 'soviet' && (
         <span
           className="text-[7px] leading-none font-bold"
-          style={{ color: '#e65b5c', textShadow: '0 0 1px #000' }}
+          style={{ color: '#f8e6a0', textShadow: '0 0 1px #000' }}
         >
           ★
         </span>
       )}
       {unitType === 'army' && !isFiveBlock && (
-        <span className="w-1 h-1 rounded-full bg-[#e9d8a6]/85" />
+        <span className="w-1 h-1 rounded-full bg-[#1b4332]/75" />
       )}
       {isFiveBlock && (
         <span className="font-display text-[9px] font-extrabold leading-none text-[#fbf6e8]">
@@ -68,7 +69,7 @@ interface CubeClusterProps {
   cubeSize?: number;
 }
 
-const DISPLAY_ORDER: UnitType[] = ['students', 'fighters', 'workers', 'army', 'avh', 'soviet'];
+const DISPLAY_ORDER: UnitType[] = ['militia', 'army', 'avh', 'soviet'];
 
 export function CubeCluster({ units, seedKey, cubeSize = 11 }: CubeClusterProps) {
   const entries = DISPLAY_ORDER.filter((ut) => units[ut] > 0);

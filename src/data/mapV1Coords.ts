@@ -68,24 +68,20 @@ export const MAP_V2_TRACKS: Record<HungaryTrackId, PctPoint[]> = {
     { x: 93.1, y: 32.3 }, // 0 Zahony
     { x: 90.6, y: 36.8 }, // 1 Debrecen
     { x: 85.4, y: 35.1 }, // 2 Miskolc
-    { x: 82.3, y: 38.2 }, // 3 Budapest Outskirts
   ],
   east_track: [
     { x: 90.1, y: 43.3 }, // 0 Szolnok
     { x: 86.7, y: 47.4 }, // 1 Kecskemet
     { x: 83.6, y: 52.8 }, // 2 Tokol Airfield
-    { x: 78.7, y: 53.7 }, // 3 Budapest Outskirts
   ],
   west_track: [
     { x: 61.6, y: 46.8 }, // 0 Austrian Border
     { x: 67.2, y: 41.7 }, // 1 Gyor
     { x: 69.2, y: 42.1 }, // 2 Komarom
-    { x: 71.4, y: 43.5 }, // 3 Budapest Outskirts
   ],
   south_track: [
     { x: 70.5, y: 66.7 }, // 0 Pecs
     { x: 71.4, y: 60.5 }, // 1 Szekesfehervar
-    { x: 72.9, y: 53.9 }, // 2 Budapest Outskirts
   ],
 };
 

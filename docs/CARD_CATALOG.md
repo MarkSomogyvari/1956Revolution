@@ -14,7 +14,7 @@
 | R08 | **AVH Rooftop Snipers** | early | 1 | Friction | 0 | No | Yes | Pin 1 Pest stronghold (units cannot move or attack this day) unless you spend 1 Op to clear. |
 | R09 | **Soviet Tactical Pullback** | mid | 3 | Army | -1 | Yes | No | Remove 2 Soviet units from Budapest. Gain 1 free Barricade action on any bridge or stronghold. |
 | R10 | **Multi-Party System Restored** | mid | 2 | Students | 2 | Yes | No | Must control Parliament. Gain +3 Legacy. |
-| R11 | **Transdanubian National Council** | mid | 2 | Workers | 0 | No | No | Take control of Gyor (West Track). Place 1 Militia at Szena Square and gain +1 Legacy. |
+| R11 | **Transdanubian National Council** | mid | 2 | Workers | 0 | No | No | Take control of Gyor (West Track). Place 1 Rebel at Szena Square and gain +1 Legacy. |
 | R12 | **Red Cross & Western Press** | mid | 2 | Students | 0 | No | No | If West Track is open, gain +2 Legacy and draw 1 extra card next Dawn. |
 | R13 | **Koztarsasag Square Lynchings** | mid | 3 | Friction | 2 | Yes | Yes | Clear all AVH from Koztarsasag Sq., but Alarm +2 and -1 Legacy (international backlash). |
 | R14 | **The Suez Crisis** | mid | 2 | Friction | 2 | Yes | Yes | Western powers distracted by Egypt. Alarm +2. Radio Building no longer discards Soviet AI cards in Phase 2. |

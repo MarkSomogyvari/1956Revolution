@@ -33,11 +33,16 @@ interface CommandSidebarProps {
   onOpenChronicle: () => void;
 }
 
-const FACTIONS: Array<{ key: RevUnitType; label: string; bonus: string }> = [
-  { key: 'students', label: 'Students', bonus: '1-Op Reform' },
-  { key: 'fighters', label: 'Street Fighters', bonus: '1-Op Corvin/Széna' },
-  { key: 'workers', label: 'Workers', bonus: '2× Csepel' },
-  { key: 'army', label: 'Reformist Army', bonus: 'Power 2' },
+const REV_POOLS: Array<{ key: RevUnitType; label: string; powerText: string }> = [
+  { key: 'militia', label: 'Rebel Cubes', powerText: 'Power 1' },
+  { key: 'army', label: 'Reformist Army', powerText: 'Power 2' },
+];
+
+const CARD_TAG_BONUSES = [
+  { tag: 'Students', bonus: '1-Op Reform', color: FACTION_STYLE.Students.color },
+  { tag: 'Fighters', bonus: '1-Op/+2 Corvin·Széna', color: FACTION_STYLE['Street Fighters'].color },
+  { tag: 'Workers', bonus: '2× Csepel / +1 Sup Hub', color: FACTION_STYLE.Workers.color },
+  { tag: 'Army', bonus: '+1 Combat / Army Cube', color: FACTION_STYLE.Army.color },
 ];
 
 const OPS_BUTTONS: Array<{
@@ -82,35 +87,56 @@ export function CommandSidebar({
         </div>
 
         <div className="grid grid-cols-2 gap-1">
-          {FACTIONS.map((fac) => {
-            const total = countFactionUnitsOnBoard(state, fac.key);
-            const isLocked = fac.key === 'army' && !state.flags.armyUnlocked;
-            const isCaptured = fac.key === 'army' && state.flags.maleterCaptured;
+          {REV_POOLS.map((pool) => {
+            const total = countFactionUnitsOnBoard(state, pool.key);
+            const isLocked = pool.key === 'army' && !state.flags.armyUnlocked;
+            const isCaptured = pool.key === 'army' && state.flags.maleterCaptured;
             return (
               <div
-                key={fac.key}
+                key={pool.key}
                 className={`px-1.5 py-1 rounded-sm bg-[#f2ede2] border border-[#b0a896] flex items-center justify-between gap-1 ${
                   isLocked ? 'opacity-65' : ''
                 }`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <WoodenCube unitType={fac.key} size={10} />
+                  <WoodenCube unitType={pool.key} size={11} />
                   <div className="min-w-0">
                     <div className="font-ui-display text-[10px] font-bold leading-none text-[#22211e] flex items-center gap-1 truncate">
-                      <span>{fac.label}</span>
+                      <span>{pool.label}</span>
                       {isLocked && <Lock className="w-2.5 h-2.5 shrink-0" />}
                     </div>
                     <div className="text-[9px] text-[#58554d] leading-tight truncate">
-                      {isLocked ? 'Locked' : isCaptured ? 'Maléter -1' : fac.bonus}
+                      {isLocked
+                        ? 'Unlock via R04'
+                        : isCaptured
+                          ? 'Power 1 (Maléter)'
+                          : pool.powerText}
                     </div>
                   </div>
                 </div>
                 <span className="font-ui-display text-[11px] font-bold text-[#22211e] shrink-0">
-                  {total}/{UNIT_POOL_LIMITS[fac.key]}
+                  {total}/{UNIT_POOL_LIMITS[pool.key]}
                 </span>
               </div>
             );
           })}
+        </div>
+
+        {/* Card Faction Tag Bonuses Strip */}
+        <div className="grid grid-cols-2 gap-1">
+          {CARD_TAG_BONUSES.map((b) => (
+            <div
+              key={b.tag}
+              className="px-1.5 py-0.5 rounded-sm bg-[#f2ede2]/80 border border-[#c7c0ae] flex items-center gap-1 text-[8.5px] leading-none"
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: b.color }}
+              />
+              <span className="font-ui-display font-bold text-[#22211e]">{b.tag}:</span>
+              <span className="text-[#58554d] truncate">{b.bonus}</span>
+            </div>
+          ))}
         </div>
 
         {/* Soviet / AVH Threat Row */}

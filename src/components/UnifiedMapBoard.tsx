@@ -59,6 +59,24 @@ export function UnifiedMapBoard({
           className="w-full h-full object-contain block pointer-events-none select-none"
         />
 
+        {/* v2 Map Legend Patches (Hidden Alarm Chits [7/8/9] & 17 Rebels / 4 Army Pool) */}
+        <div
+          style={{ left: '12.0%', top: '87.6%', width: '9.8%', height: '2.1%' }}
+          className="absolute z-10 bg-[#f5eedb] flex items-center justify-center pointer-events-none select-none"
+        >
+          <span className="font-ui-display text-[#1e1d1a] text-[clamp(5.5px,0.68vw,10.5px)] leading-none tracking-tight whitespace-nowrap">
+            Hidden Alarm Chit Space: [7 / 8 / 9]
+          </span>
+        </div>
+        <div
+          style={{ left: '68.4%', top: '84.5%', width: '22.8%', height: '2.1%' }}
+          className="absolute z-10 bg-[#f5edd8] flex items-center justify-start pl-[0.3%] pointer-events-none select-none"
+        >
+          <span className="font-ui-display text-[#1e1d1a] text-[clamp(6.5px,0.78vw,12px)] leading-none tracking-tight whitespace-nowrap">
+            17 Rebels, 4 Army • Max 4 per node
+          </span>
+        </div>
+
         {/* Turn Track Live Day Marker */}
         <motion.div
           animate={{ left: `${dayCoord.x}%`, top: `${dayCoord.y}%` }}

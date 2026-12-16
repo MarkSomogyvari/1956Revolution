@@ -1,4 +1,5 @@
 {
+  "version": "2.0-streamlined",
   "title": "1956: The Hungarian Revolution",
   "total_days": 13,
   "dates": [
@@ -42,14 +43,56 @@
         13
       ],
       "hand_size": 4,
-      "impulses_per_day": 4
+      "impulses_per_day": 4,
+      "nov4_hand_size_if_w06": 3
     }
+  },
+  "unit_pools": {
+    "revolutionary": {
+      "militia": {
+        "count": 17,
+        "power": 1,
+        "shape": "cube",
+        "color": "turquoise"
+      },
+      "army": {
+        "count": 4,
+        "power": 2,
+        "power_if_maleter_arrested": 1,
+        "locked_initially": true,
+        "shape": "cube",
+        "color": "light_green"
+      }
+    },
+    "enemy": {
+      "avh": {
+        "count": 12,
+        "power": 1,
+        "shape": "disc",
+        "color": "purple"
+      },
+      "soviet_armor": {
+        "count": 12,
+        "power": 2,
+        "shape": "disc",
+        "color": "red"
+      }
+    },
+    "max_revolutionary_per_node": 4,
+    "max_fortifications_per_node": 3
   },
   "tracks": {
     "kremlin_alarm": {
       "min": 0,
       "max": 10,
       "initial": 1,
+      "standard_phase2_threshold": 9,
+      "hidden_phase2_chits": [
+        7,
+        8,
+        9
+      ],
+      "instant_defeat_before_day_9": 10,
       "thresholds": {
         "normal": [
           0,
@@ -73,6 +116,148 @@
       "min": 0,
       "max": 20,
       "initial": 0
+    },
+    "supply": {
+      "min": 0,
+      "max": 5,
+      "initial": 2
     }
+  },
+  "limits": {
+    "political_reforms_per_day": 1,
+    "political_reforms_per_campaign": 3
+  },
+  "wave_injections": {
+    "mid_wave_day": 4,
+    "late_wave_day": 8,
+    "w06_injection_day": 12
+  },
+  "combat": {
+    "rev_assault_base_defense": 4,
+    "rev_breakthrough_margin": 3,
+    "rev_miss_loss_natural_rolls": [
+      1,
+      2
+    ],
+    "enemy_attack_base_defense": 3,
+    "enemy_tank_support_cap": 2,
+    "enemy_heavy_breakthrough_margin": 4,
+    "clear_fortifications_on_enemy_flip": true
+  },
+  "headlines": [
+    {
+      "day": 1,
+      "date": "Oct 23",
+      "title": "Students Gather at Bem Statue",
+      "effect": "+1 Rebel at Parliament; +1 AVH at Radio Building."
+    },
+    {
+      "day": 2,
+      "date": "Oct 24",
+      "title": "Imre Nagy Named Prime Minister",
+      "effect": "+1 Rebel at Corvin/Kilian; +1 Soviet Armor at Koztarsasag Sq."
+    },
+    {
+      "day": 3,
+      "date": "Oct 25",
+      "title": "Bloody Thursday at Kossuth Sq.",
+      "effect": "Kremlin Alarm +1; +1 AVH at Koztarsasag Sq."
+    },
+    {
+      "day": 4,
+      "date": "Oct 26",
+      "title": "General Strike Spreads Nationwide",
+      "effect": "Mid wave enters deck; +1 Rebel at Csepel Island; +1 Supply (max 5)."
+    },
+    {
+      "day": 5,
+      "date": "Oct 27",
+      "title": "National Unity Cabinet Formed",
+      "effect": "+1 Legacy if Parliament held; +1 Rebel at Szena Sq. (if held)."
+    },
+    {
+      "day": 6,
+      "date": "Oct 28",
+      "title": "Ceasefire & Dissolution of AVH",
+      "effect": "Remove 1 AVH unit from Budapest; Kremlin Alarm +1."
+    },
+    {
+      "day": 7,
+      "date": "Oct 29",
+      "title": "Soviet Armor Pulls Back",
+      "effect": "Remove 1 Soviet Armor unit from Budapest (to Tokol)."
+    },
+    {
+      "day": 8,
+      "date": "Oct 30",
+      "title": "Battle for Koztarsasag Square",
+      "effect": "Late wave enters deck; +1 Legacy if Radio Building held."
+    },
+    {
+      "day": 9,
+      "date": "Oct 31",
+      "title": "Moscow Votes for Intervention",
+      "effect": "Kremlin Alarm +1. Phase 2 begins tonight if not yet active."
+    },
+    {
+      "day": 10,
+      "date": "Nov 1",
+      "title": "Neutrality Proclaimed at the UN",
+      "effect": "+1 Legacy if Parliament held; Northeast Track advances 1 space."
+    },
+    {
+      "day": 11,
+      "date": "Nov 2",
+      "title": "Armored Ring Tightens",
+      "effect": "East Track advances 1 space; +1 Supply (max 5) if West Track (Gyor) is open."
+    },
+    {
+      "day": 12,
+      "date": "Nov 3",
+      "title": "Parley at Tokol Airfield",
+      "effect": "Insert W06 into Phase 2 deck. If Soviet column is at Tokol Airfield, Pal Maleter is arrested (Army -1 combat); South Track advances 1."
+    },
+    {
+      "day": 13,
+      "date": "Nov 4",
+      "title": "Operation Whirlwind Unleashed",
+      "effect": "Margaret Bridge shifts 1 step toward Soviet (Barricaded -> Open -> Soviet; if already Soviet, place +1 Soviet Armor at Parliament); +1 Soviet Armor at Corvin/Kilian."
+    }
+  ],
+  "endgame_scoring": {
+    "defiance_bonuses": {
+      "corvin_kilian": 2,
+      "szena_square": 2,
+      "csepel_island": 2,
+      "radio_building": 1,
+      "gyor_open": 1
+    },
+    "ratings": [
+      {
+        "min": 0,
+        "max": 3,
+        "label": "Silent Suppression"
+      },
+      {
+        "min": 4,
+        "max": 7,
+        "label": "Flickering Flame"
+      },
+      {
+        "min": 8,
+        "max": 12,
+        "label": "Defiant Memory"
+      },
+      {
+        "min": 13,
+        "max": 17,
+        "label": "Historic Democratic Breakthrough"
+      },
+      {
+        "min": 18,
+        "max": 99,
+        "label": "Immortal Beacon of 1956"
+      }
+    ]
   }
 }

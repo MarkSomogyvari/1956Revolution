@@ -15,12 +15,12 @@ import {
   getAdjacentBudapestNodes,
   getTotalEnemyUnits,
   getTotalRevUnits,
+  resolveMobilizeUnitType,
 } from './engine/boardHelpers';
 import {
   PlanResult,
   canPlayCardAsEvent,
   createInitialState,
-  factionToUnitType,
   getOpsActionCost,
   planClearPinnedWithSupply,
   planDawnAndHeadline,
@@ -168,8 +168,7 @@ function TabletopApp() {
       const opsLeft = st.opsSession.opsRemaining;
 
       if (act === 'mobilize') {
-        let uType = factionToUnitType(st.opsSession.faction);
-        if (uType === 'army' && !st.flags.armyUnlocked) uType = 'fighters';
+        const uType = resolveMobilizeUnitType(st, st.opsSession.faction);
         (Object.keys(st.nodes) as BudapestNodeId[]).forEach((n) => {
           if (st.nodes[n].control === 'revolutionary' && canAddRevUnitsToNode(st, n, uType)) {
             nodes.add(n);

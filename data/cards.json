@@ -1,4 +1,5 @@
 {
+  "version": "2.0-streamlined",
   "revolutionary_deck": [
     {
       "id": "R01",
@@ -9,7 +10,7 @@
       "alarm": 1,
       "one_time": true,
       "is_friction": false,
-      "effect": "Place 1 Student unit at Buda Castle and Parliament. Gain +2 Legacy."
+      "effect": "Place 1 Rebel cube at Buda Castle and 1 Rebel cube at Parliament. Gain +2 Legacy."
     },
     {
       "id": "R02",
@@ -20,7 +21,7 @@
       "alarm": 1,
       "one_time": true,
       "is_friction": false,
-      "effect": "Remove 1 AVH unit from Pest. Gain +1 Legacy and +1 free Mobilize in Corvin/Kilian."
+      "effect": "Remove 1 AVH unit from Pest. Gain +1 Legacy and +1 free Rebel in Corvin/Kilian."
     },
     {
       "id": "R03",
@@ -42,7 +43,7 @@
       "alarm": 1,
       "one_time": true,
       "is_friction": false,
-      "effect": "Flip Corvin/Kilian to Revolutionary control. Place 1 Army unit there; unlock Army faction actions."
+      "effect": "Flip Corvin/Kilian to Revolutionary control. Place 1 Army cube there; unlock Reformist Army."
     },
     {
       "id": "R05",
@@ -53,7 +54,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": false,
-      "effect": "Place 2 Workers units on Csepel Island. Gain +1 Supply at Dawn while Csepel is held."
+      "effect": "Place 2 Rebel cubes on Csepel Island. Gain +1 Supply (max 5) at Dawn while Csepel is held."
     },
     {
       "id": "R06",
@@ -75,7 +76,7 @@
       "alarm": 0,
       "one_time": true,
       "is_friction": true,
-      "effect": "AVH opens fire on unarmed crowd. Remove 1 unit from Parliament; place 1 AVH unit in Pest."
+      "effect": "AVH opens fire on unarmed crowd. Remove 1 Revolutionary cube from Parliament; place 1 AVH unit in Pest."
     },
     {
       "id": "R08",
@@ -86,7 +87,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": true,
-      "effect": "Pin 1 Pest stronghold (units cannot move or attack this day) unless you spend 1 Op to clear."
+      "effect": "Pin 1 Pest stronghold (units cannot move, assault, or reform this day) unless cleared via 1 Supply or Reserve."
     },
     {
       "id": "R09",
@@ -97,7 +98,7 @@
       "alarm": -1,
       "one_time": true,
       "is_friction": false,
-      "effect": "Remove 2 Soviet units from Budapest. Gain 1 free Barricade action on any bridge or stronghold."
+      "effect": "Remove 2 Soviet Armor units from Budapest. Gain 1 free Barricade action on any bridge or stronghold."
     },
     {
       "id": "R10",
@@ -119,7 +120,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": false,
-      "effect": "Take control of Gyor (West Track). Place 1 Militia at Szena Square and gain +1 Legacy."
+      "effect": "Take control of Gyor (West Track) and clear any AVH blockade there. Place 1 Rebel at Szena Square and gain +1 Legacy."
     },
     {
       "id": "R12",
@@ -130,7 +131,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": false,
-      "effect": "If West Track is open, gain +2 Legacy and draw 1 extra card next Dawn."
+      "effect": "If West Track (Gyor) is open, gain +2 Legacy and draw 1 extra card next Dawn."
     },
     {
       "id": "R13",
@@ -207,7 +208,7 @@
       "alarm": 0,
       "one_time": true,
       "is_friction": true,
-      "effect": "If Tokol Airfield is Soviet-controlled, remove Pal Maleter (Army units suffer -1 combat for rest of game)."
+      "effect": "If Tokol Airfield is Soviet-controlled, arrest Pal Maleter (Army cubes drop to Power 1 for rest of game)."
     },
     {
       "id": "R20",
@@ -218,7 +219,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": true,
-      "effect": "Discard 1 random card from your hand. Units in Buda and Pest cannot coordinate this day."
+      "effect": "Discard 1 random card from your hand. Units cannot move across Danube bridges this day."
     }
   ],
   "soviet_phase1_deck": [
@@ -232,7 +233,7 @@
         "parliament"
       ],
       "min_alarm": 0,
-      "effect": "Attack target. If defenders lose, flip control to AVH."
+      "effect": "Attack Radio Building (if Rev-held), else Parliament with AVH (spawn 1 AVH if none)."
     },
     {
       "id": "S02",
@@ -244,7 +245,7 @@
         "szena_square"
       ],
       "min_alarm": 3,
-      "effect": "Move 1 Soviet unit into target. Combat only if Alarm >= 3."
+      "effect": "Place 1 Soviet Armor in Corvin/Kilian (if Rev-held), else Szena Sq. Only attacks if Alarm >= 3."
     },
     {
       "id": "S03",
@@ -256,7 +257,7 @@
         "gyor"
       ],
       "min_alarm": 0,
-      "effect": "Place 1 AVH unit on target hub, cutting its Supply pipeline until cleared."
+      "effect": "Place an AVH Blockade on Miskolc; if already blockaded, blockade Gyor (cutting West Supply)."
     },
     {
       "id": "S04",
@@ -265,7 +266,7 @@
       "type": "Political Pause",
       "target_priority": [],
       "min_alarm": 0,
-      "effect": "No attack. Withdraw 1 Soviet unit from Budapest to Tokol Airfield. Alarm -1 if Alarm <= 5."
+      "effect": "Remove 1 Soviet Armor from Budapest. If Alarm <= 5, reduce Alarm -1."
     },
     {
       "id": "S05",
@@ -273,11 +274,11 @@
       "strength": 3,
       "type": "Armored Assault",
       "target_priority": [
-        "unbarricaded_pest",
+        "unfortified_pest",
         "corvin_kilian"
       ],
       "min_alarm": 3,
-      "effect": "Attack target. Only fires if Alarm >= 3."
+      "effect": "Stood down if Alarm < 3. Otherwise attack first unfortified Rev Pest stronghold (fallback: Corvin/Kilian)."
     },
     {
       "id": "S06",
@@ -288,7 +289,7 @@
         "radio_building"
       ],
       "min_alarm": 0,
-      "effect": "Disable Radio Building for 1 day (no Legacy gain at Twilight)."
+      "effect": "Jam Radio Building for today (no +1 Legacy or Phase 2 card discard at Twilight)."
     }
   ],
   "soviet_phase2_deck": [
@@ -301,7 +302,7 @@
         "northeast_track",
         "east_track"
       ],
-      "effect": "Advance Northeast and East tracks 1 space. If already at Outskirts, spawn 2 Soviet Armor in Pest."
+      "effect": "Advance Northeast and East tracks 1 space; any track already at Outskirts triggers an Outskirts Breach."
     },
     {
       "id": "W02",
@@ -312,7 +313,7 @@
         "west_track",
         "south_track"
       ],
-      "effect": "Advance West and South tracks 1 space. If Gyor falls, lose -1 Legacy and cut West Supply."
+      "effect": "Advance West and South tracks 1 space (if Gyor falls, lose -1 Legacy & cut West Supply); any track at Outskirts triggers an Outskirts Breach."
     },
     {
       "id": "W03",
@@ -323,7 +324,7 @@
         "highest_fortification",
         "corvin_kilian"
       ],
-      "effect": "Destroy 1 Fortification + 1 unit at target."
+      "effect": "Target Rev stronghold with highest Fortification (tiebreak: Corvin/Kilian). Destroy 1 Fortification and remove 1 Rev cube."
     },
     {
       "id": "W04",
@@ -334,7 +335,7 @@
         "open_bridge",
         "barricaded_bridge"
       ],
-      "effect": "Clear barricade or flip bridge to Soviet-Controlled and cross."
+      "effect": "If no Open bridge exists, flip a Barricaded bridge to Open. Otherwise flip an Open bridge to Soviet and place 1 Soviet Armor on one of its ends."
     },
     {
       "id": "W05",
@@ -344,7 +345,7 @@
       "target_priority": [
         "parliament"
       ],
-      "effect": "Spawn 1 Soviet Armor adjacent to Parliament and attack immediately."
+      "effect": "Place 1 Soviet Armor in Parliament and immediately resolve a Strength-4 Soviet Attack there."
     },
     {
       "id": "W06",
@@ -353,7 +354,8 @@
       "type": "Political Pressure",
       "target_priority": [],
       "one_time": true,
-      "effect": "Placed at bottom of Nov 3-4 deck. Lose -2 Legacy; Revolutionary hand size drops to 3 on Nov 4."
+      "inject_on_day": 12,
+      "effect": "Held out until Day 12 (Nov 3) Dawn, then placed at bottom of Phase 2 deck (top on Day 13 Dawn if unplayed). Lose -2 Legacy; Nov 4 hand limit drops to 3 cards."
     }
   ]
 }

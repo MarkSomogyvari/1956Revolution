@@ -74,28 +74,32 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                 Each player card is followed by 1 Soviet AI card flip.
               </li>
               <li>
-                <strong>Stacking &amp; Combat:</strong> Max <strong>4 Revolutionary cubes</strong>{' '}
-                per stronghold from a finite cube pool. Soviet attacks roll{' '}
+                <strong>Stacking &amp; Combat:</strong> Finite cube pool (<strong>17 Rebels</strong>{' '}
+                + <strong>4 Reformist Army</strong> cubes; max <strong>4 cubes</strong> per stronghold).
+                Enemy pieces are discs (ÁVH purple, Soviet Armor red). Soviet attacks roll{' '}
                 <strong>1d6 + Card Strength + Soviet Tanks in space (max +2)</strong> vs{' '}
-                <strong>3 + Defenders + Fortifications</strong>. Outskirts breaches spill Soviet
-                tanks inward toward Parliament with an immediate Strength-3 assault.
+                <strong>3 + Defenders + Fortifications</strong>. Flipping a stronghold to Soviet/ÁVH
+                clears all Fortifications there.
               </li>
               <li>
                 <strong>Twilight &amp; Night:</strong> Check Bridge Isolation (strongholds cut off from
                 both Csepel and Győr cost 1 Supply per 2 isolated nodes), score +1 Legacy if Radio
                 Building broadcasts (and discard 1 Soviet AI card in Phase 2 unless Suez Crisis fired).
+                On Nov 3 Dawn, <em>Kádár’s Counter-Government (W06)</em> enters the bottom of the Phase 2
+                deck (or top on Nov 4 Dawn if still unplayed).
               </li>
             </ol>
           </section>
 
           <section>
             <h3 className="font-ui-display text-xs font-bold tracking-wider text-[#9a3534] uppercase mb-1">
-              6 Ops Actions &amp; Faction Bonuses
+              6 Ops Actions &amp; Card Faction Bonuses
             </h3>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-sm border border-[#b0a896] bg-[#e8e2d2] p-2">
-                <strong>Mobilize (1 Op):</strong> Place 1 unit in a controlled stronghold (max 4)
-                or clear an ÁVH hub blockade. <em>Workers</em> place 2 at Csepel Island.
+                <strong>Mobilize (1 Op):</strong> Place 1 Rebel cube in a controlled stronghold
+                (max 4) or clear an ÁVH hub blockade. <em>Workers</em> place 2 Rebels at Csepel;{' '}
+                <em>Army</em> places 1 Army cube (once unlocked).
               </div>
               <div className="rounded-sm border border-[#b0a896] bg-[#e8e2d2] p-2">
                 <strong>Move / Reinforce (1 Op):</strong> Move up to 2 units across adjacent nodes

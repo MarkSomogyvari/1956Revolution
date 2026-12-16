@@ -6,7 +6,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Oct 23',
     title: 'Students Gather at Bem Statue',
     subtitle: '200,000 march across the Danube to Parliament; crowds converge on the Radio Building.',
-    effectSummary: '+1 Student at Parliament; ÁVH reinforces Radio Building.',
+    effectSummary: '+1 Rebel at Parliament; ÁVH reinforces Radio Building.',
     effectId: 'DAY1_MARCH',
   },
   {
@@ -14,7 +14,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Oct 24',
     title: 'Imre Nagy Named Prime Minister',
     subtitle: 'First Soviet tanks enter Budapest before dawn; street barricades rise in Corvin Passage.',
-    effectSummary: 'Soviet garrison patrol enters Pest; +1 Street Fighter at Corvin/Kilian.',
+    effectSummary: 'Soviet Armor enters Köztársaság Sq.; +1 Rebel at Corvin/Kilian.',
     effectId: 'DAY2_KILIAN',
   },
   {
@@ -30,7 +30,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Oct 26',
     title: 'General Strike Spreads Nationwide',
     subtitle: 'Workers’ Councils seize factories from Csepel to Miskolc and Győr.',
-    effectSummary: 'Mid-wave cards enter deck; +1 Workers at Csepel Island; +1 Supply.',
+    effectSummary: 'Mid-wave cards enter deck; +1 Rebel at Csepel Island; +1 Supply (max 5).',
     effectId: 'DAY4_WORKERS',
   },
   {
@@ -38,7 +38,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Oct 27',
     title: 'National Unity Cabinet Formed',
     subtitle: 'Non-communist ministers join Nagy; fighting intensifies across Budapest strongholds.',
-    effectSummary: '+1 Legacy if Parliament is held; +1 Street Fighter at Széna Square.',
+    effectSummary: '+1 Legacy if Parliament is held; +1 Rebel at Széna Square (if held).',
     effectId: 'DAY5_ARMISTICE',
   },
   {
@@ -86,7 +86,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Nov 2',
     title: 'Armored Ring Tightens Around Budapest',
     subtitle: 'Airfields surrounded; western journalists file frantic dispatches through Győr.',
-    effectSummary: 'East Track advances 1 space; +1 Supply if West Track (Győr) is open.',
+    effectSummary: 'East Track advances 1 space; +1 Supply (max 5) if West Track (Győr) is open.',
     effectId: 'DAY11_SUEZ_PRESSURE',
   },
   {
@@ -94,7 +94,8 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Nov 3',
     title: 'Parley at Tököl Airfield',
     subtitle: 'KGB General Serov arrests Defense Minister Pál Maléter during ceasefire talks.',
-    effectSummary: 'If Tököl Airfield is Soviet-held, Pál Maléter is captured; South Track advances 1.',
+    effectSummary:
+      'Insert W06 into Phase 2 deck. If Tököl Airfield is Soviet-held, Pál Maléter is arrested (Army -1 combat); South Track advances 1.',
     effectId: 'DAY12_TOKOL',
   },
   {
@@ -103,7 +104,7 @@ export const HEADLINES: HeadlineEvent[] = [
     title: 'Operation Whirlwind Unleashed',
     subtitle: 'Dawn artillery opens fire on every bridge and barracks. "Help Hungary!" echoes over the radio.',
     effectSummary:
-      'Margaret Bridge shifts toward Soviet (or +1 Armor at Széna Sq./Parliament if already Soviet); +1 Armor at Corvin/Kilian.',
+      'Margaret Bridge shifts toward Soviet (if already Soviet, +1 Soviet Armor at Parliament); +1 Soviet Armor at Corvin/Kilian.',
     effectId: 'DAY13_WHIRLWIND',
   },
 ];

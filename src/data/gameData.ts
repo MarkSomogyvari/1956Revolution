@@ -148,12 +148,10 @@ export const FACTION_STYLE: Record<
 };
 
 export const UNIT_META = {
-  students: { label: 'Students', color: '#1d3557', dark: '#102036', power: 1 },
-  fighters: { label: 'Street Fighters', color: '#9e2a2b', dark: '#691819', power: 1 },
-  workers: { label: 'Workers', color: '#b58300', dark: '#7a5700', power: 1 },
-  army: { label: 'Reformist Army', color: '#2d6a4f', dark: '#1b4332', power: 2 },
-  avh: { label: 'ÁVH Police', color: '#4c3549', dark: '#2b1c29', power: 1 },
-  soviet: { label: 'Soviet Armor', color: '#3f4b56', dark: '#242c33', power: 2 },
+  militia: { label: 'Rebels', color: '#2a9d8f', dark: '#1b6d63', power: 1, shape: 'cube' as const },
+  army: { label: 'Reformist Army', color: '#52b788', dark: '#2d6a4f', power: 2, shape: 'cube' as const },
+  avh: { label: 'ÁVH Police', color: '#6d4368', dark: '#42253f', power: 1, shape: 'disc' as const },
+  soviet: { label: 'Soviet Armor', color: '#b53233', dark: '#6f1a1b', power: 2, shape: 'disc' as const },
 } as const;
 
 export function getCardArtPath(cardId: string, faction?: CardFaction): { src: string; isPortrait: boolean } {

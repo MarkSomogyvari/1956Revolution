@@ -15,6 +15,7 @@ import {
 import {
   MAX_REV_UNITS_PER_NODE,
   computeSupplyConnectivity,
+  countFactionUnitsOnBoard,
   getTotalRevUnits,
 } from '../boardHelpers';
 import { GameState, TabletopEvent } from '../../types/game';
@@ -25,11 +26,12 @@ function assertReplayInvariant(startState: GameState, events: TabletopEvent[], f
 }
 
 describe('1956 Game Engine & Event Replay Invariant', () => {
-  it('initializes with hidden Kremlin Alarm threshold in [7, 9]', () => {
+  it('initializes with 8 Militia + 0 Army and hidden Kremlin Alarm threshold in {7, 8, 9}', () => {
     for (let s = 1; s <= 25; s++) {
       const st = createInitialState(19560000 + s);
-      expect(st.flags.hiddenWhirlwindThreshold).toBeGreaterThanOrEqual(7);
-      expect(st.flags.hiddenWhirlwindThreshold).toBeLessThanOrEqual(9);
+      expect(countFactionUnitsOnBoard(st, 'militia')).toBe(8);
+      expect(countFactionUnitsOnBoard(st, 'army')).toBe(0);
+      expect([7, 8, 9]).toContain(st.flags.hiddenWhirlwindThreshold);
       expect(st.kremlinAlarm).toBe(1);
       expect(st.phase).toBe(1);
     }
@@ -205,9 +207,17 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     // 1. Stacking cap of 4 units per stronghold
     let capped = base;
     for (let i = 0; i < 6; i++) {
-      capped = applyEvent(capped, { type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'fighters', count: 1 });
+      capped = applyEvent(capped, { type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'militia', count: 1 });
     }
     expect(getTotalRevUnits(capped.nodes.parliament)).toBe(MAX_REV_UNITS_PER_NODE);
+
+    // 1b. Army card mobilize falls back to militia when Army is locked
+    const armyOpsState = planPlayCardForOps({ ...base, revHand: ['R09'] }, 'R09').finalState;
+    const beforeMil = armyOpsState.nodes.parliament.units.militia;
+    const armyFallback = planExecuteOpsAction(armyOpsState, { type: 'mobilize', nodeId: 'parliament' });
+    assertReplayInvariant(armyOpsState, armyFallback.events, armyFallback.finalState);
+    expect(armyFallback.finalState.nodes.parliament.units.militia).toBe(beforeMil + 1);
+    expect(armyFallback.finalState.nodes.parliament.units.army).toBe(0);
 
     // 2. Reserve on Friction card (R07) spends 1 Supply when Supply >= 1
     const withFriction: GameState = { ...base, supply: 2, revHand: ['R07', 'R01'] };
@@ -234,7 +244,12 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     const flipped = applyEvent(fortNode, { type: 'SET_CONTROL', nodeId: 'parliament', control: 'soviet' });
     expect(flipped.nodes.parliament.fortification).toBe(0);
 
-    // 6. W06 is injected on Day 12 Dawn in Phase 2, and Day 13 Margaret Bridge fallback spawns armor
+    // 6. W06 is absent before Day 12, inserted at bottom on Day 12 Dawn, moved to top on Day 13 Dawn if unplayed,
+    //    and Day 13 Margaret Bridge already-Soviet fallback spawns +1 Soviet Armor at Parliament.
+    const day9 = planPlayCardForEvent({ ...base, day: 9, revHand: ['R15'] }, 'R15');
+    expect(day9.finalState.phase).toBe(2);
+    expect(day9.finalState.sovietDeck).not.toContain('W06');
+
     const day11End: GameState = {
       ...base,
       day: 11,
@@ -248,14 +263,15 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     };
     const day12 = planDawnAndHeadline(day11End);
     assertReplayInvariant(day11End, day12.events, day12.finalState);
-    expect(day12.finalState.sovietDeck).toContain('W06');
+    expect(day12.finalState.sovietDeck[day12.finalState.sovietDeck.length - 1]).toBe('W06');
     expect(day12.finalState.flags.kadarInjected).toBe(true);
 
     const day12End: GameState = { ...day12.finalState, day: 12 };
     const day13 = planDawnAndHeadline(day12End);
-    const beforeSzena = day13.finalState.nodes.szena_square.units.soviet;
+    expect(day13.finalState.sovietDeck[0]).toBe('W06');
+    const beforeParlSoviet = day13.finalState.nodes.parliament.units.soviet;
     const day13Hl = planResolveHeadline(day13.finalState);
     assertReplayInvariant(day13.finalState, day13Hl.events, day13Hl.finalState);
-    expect(day13Hl.finalState.nodes.szena_square.units.soviet).toBe(beforeSzena + 1);
+    expect(day13Hl.finalState.nodes.parliament.units.soviet).toBe(beforeParlSoviet + 1);
   });
 });

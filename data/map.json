@@ -1,14 +1,22 @@
 {
+  "version": "2.0-streamlined",
   "budapest_nodes": [
     {
       "id": "parliament",
-      "name": "Parliament (Kossuth Sq)",
+      "name": "Parliament (Kossuth Sq.)",
       "side": "Pest",
       "neighbors": [
         "margaret_bridge",
         "radio_building",
         "koztarsasag_sq"
       ],
+      "initial_control": "revolutionary",
+      "initial_units": {
+        "militia": 1,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      },
       "is_vital": true
     },
     {
@@ -20,7 +28,14 @@
         "chain_bridge",
         "koztarsasag_sq",
         "corvin_kilian"
-      ]
+      ],
+      "initial_control": "avh",
+      "initial_units": {
+        "militia": 0,
+        "army": 0,
+        "avh": 2,
+        "soviet_armor": 0
+      }
     },
     {
       "id": "koztarsasag_sq",
@@ -30,7 +45,14 @@
         "parliament",
         "radio_building",
         "corvin_kilian"
-      ]
+      ],
+      "initial_control": "avh",
+      "initial_units": {
+        "militia": 0,
+        "army": 0,
+        "avh": 2,
+        "soviet_armor": 0
+      }
     },
     {
       "id": "corvin_kilian",
@@ -42,6 +64,13 @@
         "southern_bridges",
         "csepel_island"
       ],
+      "initial_control": "neutral",
+      "initial_units": {
+        "militia": 1,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      },
       "anti_tank_bonus": true
     },
     {
@@ -52,6 +81,13 @@
         "corvin_kilian",
         "southern_bridges"
       ],
+      "initial_control": "revolutionary",
+      "initial_units": {
+        "militia": 2,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      },
       "supply_source": true
     },
     {
@@ -62,7 +98,15 @@
         "margaret_bridge",
         "buda_castle"
       ],
-      "anti_tank_bonus": true
+      "initial_control": "revolutionary",
+      "initial_units": {
+        "militia": 1,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      },
+      "anti_tank_bonus": true,
+      "west_lifeline_entry": true
     },
     {
       "id": "buda_castle",
@@ -72,7 +116,14 @@
         "szena_square",
         "chain_bridge",
         "moricz_zsigmond"
-      ]
+      ],
+      "initial_control": "revolutionary",
+      "initial_units": {
+        "militia": 2,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      }
     },
     {
       "id": "moricz_zsigmond",
@@ -81,7 +132,14 @@
       "neighbors": [
         "buda_castle",
         "southern_bridges"
-      ]
+      ],
+      "initial_control": "revolutionary",
+      "initial_units": {
+        "militia": 1,
+        "army": 0,
+        "avh": 0,
+        "soviet_armor": 0
+      }
     }
   ],
   "bridges": [
@@ -121,13 +179,15 @@
       "spaces": [
         "Zahony Border",
         "Debrecen",
-        "Miskolc",
-        "Budapest Outskirts"
+        "Miskolc"
       ],
-      "phase1_supply": "Militia/Morale -> Pest",
-      "phase2_spawn_targets": [
-        "parliament",
-        "koztarsasag_sq"
+      "initial_position": 0,
+      "initial_held": true,
+      "hub_name": "Miskolc",
+      "phase1_supply": "Even Days (2,4,6,8): +1 Rebel on Csepel Island",
+      "spillover_path": [
+        "koztarsasag_sq",
+        "parliament"
       ]
     },
     {
@@ -136,13 +196,16 @@
       "spaces": [
         "Szolnok",
         "Kecskemet",
-        "Tokol Airfield",
-        "Budapest Outskirts"
+        "Tokol Airfield"
       ],
-      "phase1_supply": "Rail Disruption",
-      "phase2_spawn_targets": [
+      "initial_position": 0,
+      "initial_held": false,
+      "hub_name": "Tokol Airfield",
+      "phase1_supply": "None (Tank Corridor)",
+      "spillover_path": [
         "corvin_kilian",
-        "csepel_island"
+        "radio_building",
+        "parliament"
       ]
     },
     {
@@ -151,12 +214,15 @@
       "spaces": [
         "Austrian Border",
         "Gyor",
-        "Komarom",
-        "Budapest Outskirts"
+        "Komarom"
       ],
-      "phase1_supply": "Supply/Attention -> Szena Sq.",
-      "phase2_spawn_targets": [
-        "szena_square"
+      "initial_position": 0,
+      "initial_held": true,
+      "hub_name": "Gyor",
+      "phase1_supply": "Dawn: +1 Supply (max 5) if Gyor open (pos < 1, no blockade)",
+      "spillover_path": [
+        "szena_square",
+        "parliament"
       ]
     },
     {
@@ -164,12 +230,16 @@
       "name": "South Track",
       "spaces": [
         "Pecs",
-        "Szekesfehervar",
-        "Budapest Outskirts"
+        "Szekesfehervar"
       ],
-      "phase1_supply": "Mining/Guerrilla Support",
-      "phase2_spawn_targets": [
-        "moricz_zsigmond"
+      "initial_position": 0,
+      "initial_held": true,
+      "hub_name": "Szekesfehervar",
+      "phase1_supply": "Southern Pincer Buffer",
+      "spillover_path": [
+        "moricz_zsigmond",
+        "buda_castle",
+        "parliament"
       ]
     }
   ]

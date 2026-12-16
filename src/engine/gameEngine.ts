@@ -12,7 +12,7 @@ import {
   BridgeNodeState,
   BudapestNodeId,
   BudapestNodeState,
-  CardFaction,
+  ControlState,
   EnemyUnitType,
   GameState,
   HungaryTrackId,
@@ -23,6 +23,7 @@ import {
 } from '../types/game';
 import {
   MAX_REV_UNITS_PER_NODE,
+  MAX_SUPPLY,
   REV_UNIT_TYPES,
   canAddRevUnitsToNode,
   computeSupplyConnectivity,
@@ -37,6 +38,7 @@ import {
   getTotalRevUnits,
   isTrackAtOutskirts,
   isWestTrackOpen,
+  resolveMobilizeUnitType,
 } from './boardHelpers';
 import { nextRand, rollDie, shuffleArray } from './rng';
 
@@ -64,29 +66,14 @@ const ALL_BUDAPEST_IDS: BudapestNodeId[] = [
   'moricz_zsigmond',
 ];
 
-export function factionToUnitType(faction: CardFaction): RevUnitType {
-  switch (faction) {
-    case 'Students':
-      return 'students';
-    case 'Street Fighters':
-      return 'fighters';
-    case 'Workers':
-      return 'workers';
-    case 'Army':
-      return 'army';
-    case 'Friction':
-    default:
-      return 'fighters';
-  }
-}
-
 export function createInitialState(seed = 19561023): GameState {
   let currentSeed = seed;
 
-  // Hidden Kremlin Alarm threshold: 7, 8, or 9 (10 reserved strictly for premature collapse)
+  // Hidden Kremlin Alarm threshold from config ([7, 8, 9]; 10 reserved strictly for premature collapse)
+  const hiddenPool = CONFIG_DATA.tracks.kremlin_alarm.hidden_phase2_chits;
   const jitterRoll = nextRand(currentSeed);
   currentSeed = jitterRoll.nextSeed;
-  const hiddenThreshold = 7 + Math.floor(jitterRoll.value * 3); // 7, 8, or 9
+  const hiddenThreshold = hiddenPool[Math.floor(jitterRoll.value * hiddenPool.length)];
 
   const earlyIds = CARDS_DATA.revolutionary_deck
     .filter((c) => c.wave === 'early')
@@ -101,12 +88,23 @@ export function createInitialState(seed = 19561023): GameState {
   const nodes = {} as Record<BudapestNodeId, BudapestNodeState>;
   for (const n of MAP_DATA.budapest_nodes) {
     const id = n.id as BudapestNodeId;
+    const initUnits = (n as {
+      initial_units?: { militia: number; army: number; avh: number; soviet_armor: number };
+    }).initial_units;
+    const initControl = (n as { initial_control?: string }).initial_control as ControlState | undefined;
+    const units = emptyUnits();
+    if (initUnits) {
+      units.militia = initUnits.militia ?? 0;
+      units.army = initUnits.army ?? 0;
+      units.avh = initUnits.avh ?? 0;
+      units.soviet = initUnits.soviet_armor ?? 0;
+    }
     nodes[id] = {
       id,
       name: n.name,
       side: n.side as 'Buda' | 'Pest',
-      control: 'neutral',
-      units: emptyUnits(),
+      control: initControl ?? 'neutral',
+      units,
       fortification: 0,
       pinned: false,
       antiTankBonus: Boolean((n as { anti_tank_bonus?: boolean }).anti_tank_bonus),
@@ -114,31 +112,6 @@ export function createInitialState(seed = 19561023): GameState {
       supplySource: Boolean((n as { supply_source?: boolean }).supply_source),
     };
   }
-
-  // Initial Oct 23 Historical Setup
-  nodes.buda_castle.control = 'revolutionary';
-  nodes.buda_castle.units.students = 2;
-
-  nodes.parliament.control = 'revolutionary';
-  nodes.parliament.units.students = 1;
-
-  nodes.szena_square.control = 'revolutionary';
-  nodes.szena_square.units.fighters = 1;
-
-  nodes.csepel_island.control = 'revolutionary';
-  nodes.csepel_island.units.workers = 2;
-
-  nodes.moricz_zsigmond.control = 'revolutionary';
-  nodes.moricz_zsigmond.units.fighters = 1;
-
-  nodes.corvin_kilian.control = 'neutral';
-  nodes.corvin_kilian.units.fighters = 1;
-
-  nodes.radio_building.control = 'avh';
-  nodes.radio_building.units.avh = 2;
-
-  nodes.koztarsasag_sq.control = 'avh';
-  nodes.koztarsasag_sq.units.avh = 2;
 
   const bridges = {} as Record<BridgeId, BridgeNodeState>;
   for (const b of MAP_DATA.bridges) {
@@ -154,15 +127,20 @@ export function createInitialState(seed = 19561023): GameState {
   const tracks = {} as Record<HungaryTrackId, HungaryTrackState>;
   for (const t of MAP_DATA.hungary_tracks) {
     const id = t.id as HungaryTrackId;
+    const tMeta = t as {
+      initial_position?: number;
+      initial_held?: boolean;
+      spillover_path?: string[];
+    };
     tracks[id] = {
       id,
       name: t.name,
       spaces: t.spaces,
-      sovietPosition: 0,
-      hubControlled: id === 'west_track' || id === 'northeast_track' || id === 'south_track',
+      sovietPosition: tMeta.initial_position ?? 0,
+      hubControlled: tMeta.initial_held ?? (id === 'west_track' || id === 'northeast_track' || id === 'south_track'),
       avhBlockade: false,
       phase1Supply: t.phase1_supply,
-      phase2SpawnTargets: t.phase2_spawn_targets as BudapestNodeId[],
+      spilloverPath: (tMeta.spillover_path ?? []) as BudapestNodeId[],
     };
   }
 
@@ -342,17 +320,23 @@ export function applyEvent(state: GameState, event: TabletopEvent): GameState {
 
     case 'INJECT_SOVIET_CARD': {
       if (
-        state.sovietDeck.includes(event.cardId) ||
         state.sovietDiscard.includes(event.cardId) ||
         state.sovietRemoved.includes(event.cardId)
       ) {
         return state;
       }
-      const pos = Math.max(0, Math.min(state.sovietDeck.length, event.positionIndex));
+      const alreadyInDeck = state.sovietDeck.includes(event.cardId);
+      if (alreadyInDeck && !event.moveIfPresent) {
+        return state;
+      }
+      const baseDeck = alreadyInDeck
+        ? state.sovietDeck.filter((id) => id !== event.cardId)
+        : state.sovietDeck;
+      const pos = Math.max(0, Math.min(baseDeck.length, event.positionIndex));
       const nextDeck = [
-        ...state.sovietDeck.slice(0, pos),
+        ...baseDeck.slice(0, pos),
         event.cardId,
-        ...state.sovietDeck.slice(pos),
+        ...baseDeck.slice(pos),
       ];
       return { ...state, sovietDeck: nextDeck };
     }
@@ -474,7 +458,7 @@ export function applyEvent(state: GameState, event: TabletopEvent): GameState {
     }
 
     case 'CHANGE_SUPPLY': {
-      const nextSupply = Math.max(0, Math.min(5, state.supply + event.delta));
+      const nextSupply = Math.max(0, Math.min(MAX_SUPPLY, state.supply + event.delta));
       return { ...state, supply: nextSupply };
     }
 
@@ -506,8 +490,8 @@ export function applyEvent(state: GameState, event: TabletopEvent): GameState {
 
     case 'TRIGGER_PHASE_2': {
       const tracks = cloneTracks(state.tracks);
-      tracks.northeast_track.sovietPosition = Math.max(2, tracks.northeast_track.sovietPosition);
-      tracks.east_track.sovietPosition = Math.max(2, tracks.east_track.sovietPosition);
+      tracks.northeast_track.sovietPosition = Math.max(1, tracks.northeast_track.sovietPosition);
+      tracks.east_track.sovietPosition = Math.max(1, tracks.east_track.sovietPosition);
       return {
         ...state,
         phase: 2,
@@ -604,7 +588,7 @@ function getDateLabel(day: number): string {
 
 function removeOneRevUnit(rec: EventRecorder, nodeId: BudapestNodeId): RevUnitType | null {
   const node = rec.state.nodes[nodeId];
-  const order: RevUnitType[] = ['students', 'workers', 'fighters', 'army'];
+  const order: RevUnitType[] = ['militia', 'army'];
   for (const ut of order) {
     if (node.units[ut] > 0) {
       rec.emit({ type: 'REMOVE_UNITS', nodeId, unitType: ut, count: 1 });
@@ -860,12 +844,21 @@ export function planDawnAndHeadline(state: GameState): PlanResult {
     rec.log('dawn', 'Late-revolution cards (Oct 30–Nov 4) shuffled into the Revolutionary deck.');
   }
 
-  // Inject W06 Kádár's Counter-Government into the Nov 3 (Day 12) Soviet deck so it hits at the climax
-  if (nextDay >= 12 && rec.state.phase === 2 && !rec.state.flags.kadarInjected) {
-    const injectPos = Math.min(3, rec.state.sovietDeck.length);
-    rec.emit({ type: 'INJECT_SOVIET_CARD', cardId: 'W06', positionIndex: injectPos });
+  // Day 12 (Nov 3) Dawn: insert W06 at the bottom of the Phase 2 Soviet draw pile;
+  // Day 13 (Nov 4) Dawn: if W06 has still not fired, move it to the top so it fires on Nov 4.
+  if (nextDay === 12 && rec.state.phase === 2 && !rec.state.flags.kadarInjected) {
+    rec.emit({ type: 'INJECT_SOVIET_CARD', cardId: 'W06', positionIndex: rec.state.sovietDeck.length });
     rec.emit({ type: 'SET_FLAG', key: 'kadarInjected', value: true });
-    rec.log('dawn', "Moscow prepares Kádár's Counter-Government inside the Nov 3–4 AI deck.");
+    rec.log('dawn', "Moscow places Kádár's Counter-Government at the bottom of the Nov 3 AI deck.");
+  } else if (
+    nextDay >= 13 &&
+    rec.state.phase === 2 &&
+    !rec.state.sovietRemoved.includes('W06') &&
+    !rec.state.sovietDiscard.includes('W06')
+  ) {
+    rec.emit({ type: 'INJECT_SOVIET_CARD', cardId: 'W06', positionIndex: 0, moveIfPresent: true });
+    rec.emit({ type: 'SET_FLAG', key: 'kadarInjected', value: true });
+    rec.log('dawn', "Kádár's Counter-Government rises to the top of the Nov 4 Soviet AI deck!");
   }
 
   // Regional Hub Supply Collection
@@ -885,10 +878,10 @@ export function planDawnAndHeadline(state: GameState): PlanResult {
     !rec.state.tracks.northeast_track.avhBlockade &&
     rec.state.tracks.northeast_track.sovietPosition < 2
   ) {
-    // Miskolc sends +1 Workers militia to Csepel or Parliament on even days
+    // Miskolc sends +1 Rebel to Csepel Island on even days
     if (nextDay % 2 === 0 && rec.state.nodes.csepel_island.control === 'revolutionary') {
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'workers', count: 1 });
-      rec.log('dawn', 'Miskolc Workers’ train arrives at Csepel Island (+1 Workers unit).');
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'militia', count: 1 });
+      rec.log('dawn', 'Miskolc Workers’ train arrives at Csepel Island (+1 Rebel cube).');
     }
   }
 
@@ -934,11 +927,11 @@ export function planResolveHeadline(state: GameState): PlanResult {
 
   switch (hl.effectId) {
     case 'DAY1_MARCH':
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'students', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'militia', count: 1 });
       rec.emit({ type: 'ADD_UNITS', nodeId: 'radio_building', unitType: 'avh', count: 1 });
       break;
     case 'DAY2_KILIAN':
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'fighters', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'militia', count: 1 });
       rec.emit({ type: 'ADD_UNITS', nodeId: 'koztarsasag_sq', unitType: 'soviet', count: 1 });
       syncNodeControlAfterChange(rec, 'corvin_kilian');
       break;
@@ -947,7 +940,7 @@ export function planResolveHeadline(state: GameState): PlanResult {
       rec.emit({ type: 'ADD_UNITS', nodeId: 'koztarsasag_sq', unitType: 'avh', count: 1 });
       break;
     case 'DAY4_WORKERS':
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'workers', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'militia', count: 1 });
       rec.emit({ type: 'CHANGE_SUPPLY', delta: 1 });
       break;
     case 'DAY5_ARMISTICE':
@@ -955,7 +948,7 @@ export function planResolveHeadline(state: GameState): PlanResult {
         rec.emit({ type: 'CHANGE_LEGACY', delta: 1 });
       }
       if (rec.state.nodes.szena_square.control === 'revolutionary') {
-        rec.emit({ type: 'ADD_UNITS', nodeId: 'szena_square', unitType: 'fighters', count: 1 });
+        rec.emit({ type: 'ADD_UNITS', nodeId: 'szena_square', unitType: 'militia', count: 1 });
       }
       break;
     case 'DAY6_NAGY_BROADCAST': {
@@ -1008,9 +1001,7 @@ export function planResolveHeadline(state: GameState): PlanResult {
       } else if (rec.state.bridges.margaret_bridge.state === 'barricaded') {
         rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: 'margaret_bridge', state: 'open' });
       } else {
-        const bridgeTarget =
-          rec.state.nodes.szena_square.control === 'soviet' ? 'parliament' : 'szena_square';
-        rec.emit({ type: 'ADD_UNITS', nodeId: bridgeTarget, unitType: 'soviet', count: 1 });
+        rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'soviet', count: 1 });
       }
       rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'soviet', count: 1 });
       break;
@@ -1278,11 +1269,11 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
 
   switch (card.id) {
     case 'R01':
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'buda_castle', unitType: 'students', count: 1 });
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'students', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'buda_castle', unitType: 'militia', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'militia', count: 1 });
       syncNodeControlAfterChange(rec, 'parliament');
       rec.emit({ type: 'CHANGE_LEGACY', delta: 2 });
-      rec.log('player', 'Event — The 16 Points: +1 Student at Buda Castle & Parliament, +2 Legacy.');
+      rec.log('player', 'Event — The 16 Points: +1 Rebel at Buda Castle & Parliament, +2 Legacy.');
       break;
 
     case 'R02': {
@@ -1292,9 +1283,9 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
         syncNodeControlAfterChange(rec, avhTarget);
       }
       rec.emit({ type: 'CHANGE_LEGACY', delta: 1 });
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'fighters', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'militia', count: 1 });
       syncNodeControlAfterChange(rec, 'corvin_kilian');
-      rec.log('player', 'Event — Toppling the Stalin Statue: +1 Legacy, +1 Fighter at Corvin/Kilian.');
+      rec.log('player', 'Event — Toppling the Stalin Statue: +1 Legacy, +1 Rebel at Corvin/Kilian.');
       break;
     }
 
@@ -1321,10 +1312,10 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
       break;
 
     case 'R05':
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'workers', count: 2 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'csepel_island', unitType: 'militia', count: 2 });
       syncNodeControlAfterChange(rec, 'csepel_island');
       rec.emit({ type: 'SET_FLAG', key: 'csepelBonusActive', value: true });
-      rec.log('player', 'Event — Csepel Workers’ Council: +2 Workers at Csepel, +1 Dawn Supply while held.');
+      rec.log('player', 'Event — Csepel Workers’ Council: +2 Rebels at Csepel, +1 Dawn Supply while held.');
       break;
 
     case 'R06': {
@@ -1382,14 +1373,14 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
     case 'R11':
       rec.emit({ type: 'SET_TRACK_HUB_CONTROL', trackId: 'west_track', controlled: true });
       rec.emit({ type: 'SET_TRACK_AVH_BLOCKADE', trackId: 'west_track', blocked: false });
-      rec.emit({ type: 'ADD_UNITS', nodeId: 'szena_square', unitType: 'workers', count: 1 });
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'szena_square', unitType: 'militia', count: 1 });
       syncNodeControlAfterChange(rec, 'szena_square');
       if (!rec.state.flags.r11LegacyClaimed) {
         rec.emit({ type: 'CHANGE_LEGACY', delta: 1 });
         rec.emit({ type: 'SET_FLAG', key: 'r11LegacyClaimed', value: true });
-        rec.log('player', 'Event — Transdanubian National Council: Győr secured, +1 unit at Széna Sq., +1 Legacy.');
+        rec.log('player', 'Event — Transdanubian National Council: Győr secured, +1 Rebel at Széna Sq., +1 Legacy.');
       } else {
-        rec.log('player', 'Event — Transdanubian National Council: Győr secured, +1 unit at Széna Sq.');
+        rec.log('player', 'Event — Transdanubian National Council: Győr secured, +1 Rebel at Széna Sq.');
       }
       break;
 
@@ -1620,10 +1611,7 @@ export function planExecuteOpsAction(
       if (cmd.nodeId) {
         const node = rec.state.nodes[cmd.nodeId];
         if (node.control === 'revolutionary') {
-          let unitType = factionToUnitType(faction);
-          if (unitType === 'army' && !rec.state.flags.armyUnlocked) {
-            unitType = 'fighters';
-          }
+          const unitType = resolveMobilizeUnitType(rec.state, faction);
           if (!canAddRevUnitsToNode(rec.state, cmd.nodeId, unitType)) {
             break;
           }
@@ -1635,7 +1623,8 @@ export function planExecuteOpsAction(
           );
           if (actual > 0) {
             rec.emit({ type: 'ADD_UNITS', nodeId: cmd.nodeId, unitType, count: actual });
-            rec.log('player', `Mobilized +${actual} ${unitType} at ${node.name}.`);
+            const unitLabel = unitType === 'militia' ? (actual === 1 ? 'Rebel' : 'Rebels') : 'Army';
+            rec.log('player', `Mobilized +${actual} ${unitLabel} at ${node.name}.`);
             executed = true;
           }
         }
@@ -1666,10 +1655,7 @@ export function planExecuteOpsAction(
         if (neighbors.includes(cmd.toNode) && getTotalRevUnits(from) > 0) {
           const maxMove = Math.min(2, destCap);
           let leftToMove = maxMove;
-          const prefOrder: RevUnitType[] = [
-            factionToUnitType(faction),
-            ...REV_UNIT_TYPES.filter((u) => u !== factionToUnitType(faction)),
-          ];
+          const prefOrder: RevUnitType[] = faction === 'Army' ? ['army', 'militia'] : ['militia', 'army'];
           for (const ut of prefOrder) {
             if (leftToMove <= 0) break;
             const avail = rec.state.nodes[cmd.fromNode].units[ut];
@@ -1894,7 +1880,10 @@ function resolveEnemyAttackOnNode(
 }
 
 function resolveOutskirtsBreach(rec: EventRecorder, trackId: HungaryTrackId) {
-  const path = OUTSKIRTS_SPILLOVER_PATH[trackId];
+  const path =
+    rec.state.tracks[trackId].spilloverPath.length > 0
+      ? rec.state.tracks[trackId].spilloverPath
+      : OUTSKIRTS_SPILLOVER_PATH[trackId];
   const target =
     path.find((id) => rec.state.nodes[id].control !== 'soviet') ?? 'parliament';
   rec.emit({ type: 'ADD_UNITS', nodeId: target, unitType: 'soviet', count: 1 });

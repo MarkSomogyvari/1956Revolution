@@ -2,24 +2,24 @@ import {
   BridgeId,
   BudapestNodeId,
   BudapestNodeState,
+  CardFaction,
   EnemyUnitType,
   GameState,
   HungaryTrackId,
   RevUnitType,
   UnitCounts,
 } from '../types/game';
-import { MAP_DATA, TRACK_HUB_SPACE_INDEX } from '../data/gameData';
+import { CONFIG_DATA, MAP_DATA, TRACK_HUB_SPACE_INDEX } from '../data/gameData';
 
-export const REV_UNIT_TYPES: RevUnitType[] = ['students', 'fighters', 'workers', 'army'];
+export const REV_UNIT_TYPES: RevUnitType[] = ['militia', 'army'];
 export const ENEMY_UNIT_TYPES: EnemyUnitType[] = ['avh', 'soviet'];
 
-export const MAX_REV_UNITS_PER_NODE = 4;
+export const MAX_REV_UNITS_PER_NODE = CONFIG_DATA.unit_pools.max_revolutionary_per_node;
+export const MAX_SUPPLY = CONFIG_DATA.tracks.supply.max;
 
 export const UNIT_POOL_LIMITS: Record<RevUnitType, number> = {
-  students: 5,
-  fighters: 7,
-  workers: 5,
-  army: 4,
+  militia: CONFIG_DATA.unit_pools.revolutionary.militia.count,
+  army: CONFIG_DATA.unit_pools.revolutionary.army.count,
 };
 
 export function getRemainingUnitPool(state: GameState, unitType: RevUnitType): number {
@@ -36,11 +36,20 @@ export function canAddRevUnitsToNode(
   return nodeTotal < MAX_REV_UNITS_PER_NODE && getRemainingUnitPool(state, unitType) > 0;
 }
 
+export function resolveMobilizeUnitType(state: GameState, faction: CardFaction): RevUnitType {
+  if (
+    faction === 'Army' &&
+    state.flags.armyUnlocked &&
+    getRemainingUnitPool(state, 'army') > 0
+  ) {
+    return 'army';
+  }
+  return 'militia';
+}
+
 export function emptyUnits(): UnitCounts {
   return {
-    students: 0,
-    fighters: 0,
-    workers: 0,
+    militia: 0,
     army: 0,
     avh: 0,
     soviet: 0,
@@ -48,12 +57,7 @@ export function emptyUnits(): UnitCounts {
 }
 
 export function getTotalRevUnits(node: BudapestNodeState): number {
-  return (
-    node.units.students +
-    node.units.fighters +
-    node.units.workers +
-    node.units.army
-  );
+  return node.units.militia + node.units.army;
 }
 
 export function getTotalEnemyUnits(node: BudapestNodeState): number {
@@ -61,11 +65,11 @@ export function getTotalEnemyUnits(node: BudapestNodeState): number {
 }
 
 export function getRevCombatStrength(node: BudapestNodeState, state: GameState): number {
-  const armyPower = state.flags.maleterCaptured ? 1 : 2;
+  const armyPower = state.flags.maleterCaptured
+    ? CONFIG_DATA.unit_pools.revolutionary.army.power_if_maleter_arrested
+    : CONFIG_DATA.unit_pools.revolutionary.army.power;
   return (
-    node.units.students * 1 +
-    node.units.fighters * 1 +
-    node.units.workers * 1 +
+    node.units.militia * CONFIG_DATA.unit_pools.revolutionary.militia.power +
     node.units.army * armyPower +
     node.fortification
   );
@@ -223,33 +227,33 @@ export function evaluateFinalLegacy(state: GameState): {
   ];
   let defianceBonus = 0;
 
+  const bonuses = CONFIG_DATA.endgame_scoring.defiance_bonuses;
   if (state.nodes.corvin_kilian.control === 'revolutionary') {
-    defianceBonus += 1;
-    breakdown.push({ label: 'Corvin / Kilian Stronghold Held', points: 1 });
+    defianceBonus += bonuses.corvin_kilian;
+    breakdown.push({ label: 'Corvin / Kilian Stronghold Held', points: bonuses.corvin_kilian });
   }
   if (state.nodes.szena_square.control === 'revolutionary') {
-    defianceBonus += 1;
-    breakdown.push({ label: 'Széna Square Stronghold Held', points: 1 });
+    defianceBonus += bonuses.szena_square;
+    breakdown.push({ label: 'Széna Square Stronghold Held', points: bonuses.szena_square });
   }
   if (state.nodes.csepel_island.control === 'revolutionary') {
-    defianceBonus += 1;
-    breakdown.push({ label: 'Csepel Island Stronghold Held', points: 1 });
+    defianceBonus += bonuses.csepel_island;
+    breakdown.push({ label: 'Csepel Island Stronghold Held', points: bonuses.csepel_island });
   }
   if (state.nodes.radio_building.control === 'revolutionary') {
-    defianceBonus += 1;
-    breakdown.push({ label: 'Radio Building Broadcasting', points: 1 });
+    defianceBonus += bonuses.radio_building;
+    breakdown.push({ label: 'Radio Building Broadcasting', points: bonuses.radio_building });
   }
   if (isWestTrackOpen(state)) {
-    defianceBonus += 1;
-    breakdown.push({ label: 'Western Lifeline Open (Győr)', points: 1 });
+    defianceBonus += bonuses.gyor_open;
+    breakdown.push({ label: 'Western Lifeline Open (Győr)', points: bonuses.gyor_open });
   }
 
   const total = state.legacy + defianceBonus;
-  let tierTitle = 'Silent Suppression';
-  if (total >= 18) tierTitle = 'Immortal Beacon of 1956';
-  else if (total >= 13) tierTitle = 'Historic Democratic Breakthrough';
-  else if (total >= 8) tierTitle = 'Defiant Memory';
-  else if (total >= 4) tierTitle = 'Flickering Flame';
+  const matchedRating = CONFIG_DATA.endgame_scoring.ratings.find(
+    (r) => total >= r.min && total <= r.max
+  );
+  const tierTitle = matchedRating?.label ?? 'Immortal Beacon of 1956';
 
   return {
     baseLegacy: state.legacy,

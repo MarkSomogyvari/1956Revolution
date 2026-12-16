@@ -32,7 +32,7 @@
    * **End of Nov 4:** Tally final Legacy Score.
 
 ## 3. Action Menu (Spending Ops)
-* **Mobilize (1 Op):** Place 1 Militia/Fighter in a controlled stronghold or Regional Hub (*Workers* tag: place 2 in *Csepel* or *Miskolc*).
+* **Mobilize (1 Op):** Place 1 Rebel in a controlled stronghold or Regional Hub (*Workers* tag: place 2 in *Csepel* or *Miskolc*).
 * **Move / Reinforce (1 Op):** Move up to 2 units between adjacent spaces or across an **Open** bridge (*Street Fighters* tag: ignore 1 enemy ZOC).
 * **Barricade (1 Op):** Flip a Danube Bridge to **Barricaded** or add +1 Fortification to a Budapest stronghold.
 * **Assault / Ambush (1–2 Ops):** Attack an ÁVH garrison or Soviet column (*Street Fighters* get Molotov Ambush bonus in *Corvin/Kilian* and *Széna Sq.*).
