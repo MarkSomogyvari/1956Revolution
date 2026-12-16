@@ -155,22 +155,23 @@ export const UNIT_META = {
 } as const;
 
 export function getCardArtPath(cardId: string, faction?: CardFaction): { src: string; isPortrait: boolean } {
-  if (cardId === 'R04') return { src: '/art/leaders/maleter.jpg', isPortrait: true };
-  if (cardId === 'R18') return { src: '/art/leaders/nagy.jpg', isPortrait: true };
+  const base = import.meta.env.BASE_URL;
+  if (cardId === 'R04') return { src: `${base}art/leaders/maleter.jpg`, isPortrait: true };
+  if (cardId === 'R18') return { src: `${base}art/leaders/nagy.jpg`, isPortrait: true };
   if (cardId.startsWith('S') || cardId.startsWith('W')) {
-    return { src: '/art/cards/soviet.jpg', isPortrait: false };
+    return { src: `${base}art/cards/soviet.jpg`, isPortrait: false };
   }
   switch (faction) {
     case 'Students':
-      return { src: '/art/cards/students.jpg', isPortrait: false };
+      return { src: `${base}art/cards/students.jpg`, isPortrait: false };
     case 'Street Fighters':
-      return { src: '/art/cards/friction.jpg', isPortrait: false };
+      return { src: `${base}art/cards/friction.jpg`, isPortrait: false };
     case 'Workers':
-      return { src: '/art/cards/workers.jpg', isPortrait: false };
+      return { src: `${base}art/cards/workers.jpg`, isPortrait: false };
     case 'Army':
-      return { src: '/art/cards/army.jpg', isPortrait: false };
+      return { src: `${base}art/cards/army.jpg`, isPortrait: false };
     case 'Friction':
     default:
-      return { src: '/art/cards/friction.jpg', isPortrait: false };
+      return { src: `${base}art/cards/friction.jpg`, isPortrait: false };
   }
 }

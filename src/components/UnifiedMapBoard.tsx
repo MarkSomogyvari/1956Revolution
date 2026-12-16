@@ -53,7 +53,7 @@ export function UnifiedMapBoard({
     <div className="wargame-panel rounded-sm p-1 flex items-center justify-center h-full max-w-full">
       <div className="relative aspect-[16/9] h-full max-h-full max-w-full overflow-hidden border border-[#5a574f] bg-[#e8e2d2]">
         <img
-          src="/art/map_v2.jpeg"
+          src={`${import.meta.env.BASE_URL}art/map_v2.jpeg`}
           alt="1956: The Hungarian Revolution Game Board"
           draggable={false}
           className="w-full h-full object-contain block pointer-events-none select-none"
