@@ -1,5 +1,5 @@
 {
-  "version": "2.0-streamlined",
+  "version": "3.0-streamlined-no-bridges",
   "title": "1956: The Hungarian Revolution",
   "total_days": 13,
   "dates": [
@@ -46,6 +46,12 @@
       "impulses_per_day": 4,
       "nov4_hand_size_if_w06": 3
     }
+  },
+  "rules_flags": {
+    "bridge_states_enabled": false,
+    "twilight_bridge_isolation_enabled": false,
+    "clear_fortifications_on_enemy_flip": true,
+    "phase2_twilight_supply_upkeep": 2
   },
   "unit_pools": {
     "revolutionary": {
@@ -141,8 +147,7 @@
     ],
     "enemy_attack_base_defense": 3,
     "enemy_tank_support_cap": 2,
-    "enemy_heavy_breakthrough_margin": 4,
-    "clear_fortifications_on_enemy_flip": true
+    "enemy_heavy_breakthrough_margin": 4
   },
   "headlines": [
     {
@@ -221,7 +226,7 @@
       "day": 13,
       "date": "Nov 4",
       "title": "Operation Whirlwind Unleashed",
-      "effect": "Margaret Bridge shifts 1 step toward Soviet (Barricaded -> Open -> Soviet; if already Soviet, place +1 Soviet Armor at Parliament); +1 Soviet Armor at Corvin/Kilian."
+      "effect": "+1 Soviet Armor at Parliament; +1 Soviet Armor at Corvin/Kilian."
     }
   ],
   "endgame_scoring": {

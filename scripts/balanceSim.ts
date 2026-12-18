@@ -31,7 +31,6 @@ import {
 } from '../src/engine/gameEngine';
 import { nextRand } from '../src/engine/rng';
 import {
-  BridgeId,
   BudapestNodeId,
   GameState,
   HungaryTrackId,
@@ -70,7 +69,6 @@ const ALL_NODES: BudapestNodeId[] = [
   'moricz_zsigmond',
 ];
 
-const ALL_BRIDGES: BridgeId[] = ['margaret_bridge', 'chain_bridge', 'southern_bridges'];
 const ALL_TRACKS: HungaryTrackId[] = [
   'northeast_track',
   'east_track',
@@ -101,10 +99,9 @@ function getLegalOpsCommands(state: GameState) {
 
   // Move
   if (ops >= getOpsActionCost(state, 'move')) {
-    const allowBar = session.faction === 'Street Fighters';
     for (const fromNode of ALL_NODES) {
       if (state.nodes[fromNode].pinned || getTotalRevUnits(state.nodes[fromNode]) === 0) continue;
-      const adj = getAdjacentBudapestNodes(fromNode, state, { allowBarricadedBridge: allowBar });
+      const adj = getAdjacentBudapestNodes(fromNode, state, { respectDanubeSever: true });
       for (const toNode of adj) {
         if (getTotalRevUnits(state.nodes[toNode]) < MAX_REV_UNITS_PER_NODE) {
           cmds.push({ type: 'move', fromNode, toNode });
@@ -113,19 +110,14 @@ function getLegalOpsCommands(state: GameState) {
     }
   }
 
-  // Barricade
-  if (ops >= getOpsActionCost(state, 'barricade')) {
-    for (const bridgeId of ALL_BRIDGES) {
-      if (state.bridges[bridgeId].state === 'open') {
-        cmds.push({ type: 'barricade', bridgeId });
-      }
-    }
+  // Fortify
+  if (ops >= getOpsActionCost(state, 'fortify')) {
     for (const nodeId of ALL_NODES) {
       if (
         state.nodes[nodeId].control === 'revolutionary' &&
         state.nodes[nodeId].fortification < 3
       ) {
-        cmds.push({ type: 'barricade', nodeId });
+        cmds.push({ type: 'fortify', nodeId });
       }
     }
   }
@@ -136,7 +128,7 @@ function getLegalOpsCommands(state: GameState) {
     const cost = getOpsActionCost(state, 'assault', nodeId);
     if (ops < cost) continue;
     const hasLocal = getTotalRevUnits(state.nodes[nodeId]) > 0 && !state.nodes[nodeId].pinned;
-    const adjRev = getAdjacentBudapestNodes(nodeId, state, { allowBarricadedBridge: false }).some(
+    const adjRev = getAdjacentBudapestNodes(nodeId, state).some(
       (nb) =>
         state.nodes[nb].control === 'revolutionary' &&
         !state.nodes[nb].pinned &&
@@ -324,7 +316,7 @@ function chooseOpsCommand(
     cmds.find(pred);
 
   if (strategy === 'parliament_bunker') {
-    const fortParl = findCmd((c) => c.type === 'barricade' && c.nodeId === 'parliament');
+    const fortParl = findCmd((c) => c.type === 'fortify' && c.nodeId === 'parliament');
     if (fortParl) return fortParl;
     const mobParl = findCmd((c) => c.type === 'mobilize' && c.nodeId === 'parliament');
     if (mobParl) return mobParl;
@@ -335,7 +327,7 @@ function chooseOpsCommand(
     // Keep Parliament heavily fortified & garrisoned, clear blockades, sabotage Phase 2 tracks, hold key strongholds
     const parl = state.nodes.parliament;
     if (parl.fortification < 2) {
-      const c = findCmd((x) => x.type === 'barricade' && x.nodeId === 'parliament');
+      const c = findCmd((x) => x.type === 'fortify' && x.nodeId === 'parliament');
       if (c) return c;
     }
     if (getTotalRevUnits(parl) < 4) {
@@ -351,7 +343,7 @@ function chooseOpsCommand(
     }
     for (const nId of ['corvin_kilian', 'szena_square', 'csepel_island', 'radio_building'] as BudapestNodeId[]) {
       if (state.nodes[nId].control === 'revolutionary' && state.nodes[nId].fortification < 2) {
-        const c = findCmd((x) => x.type === 'barricade' && x.nodeId === nId);
+        const c = findCmd((x) => x.type === 'fortify' && x.nodeId === nId);
         if (c) return c;
       }
       if (state.nodes[nId].control === 'revolutionary' && getTotalRevUnits(state.nodes[nId]) < 3) {
@@ -378,7 +370,7 @@ function chooseOpsCommand(
     }
     const mobParl = findCmd((x) => x.type === 'mobilize' && x.nodeId === 'parliament');
     if (mobParl && getTotalRevUnits(state.nodes.parliament) < 3) return mobParl;
-    const fortParl = findCmd((x) => x.type === 'barricade' && x.nodeId === 'parliament');
+    const fortParl = findCmd((x) => x.type === 'fortify' && x.nodeId === 'parliament');
     if (fortParl) return fortParl;
     return cmds[0];
   }
@@ -391,7 +383,7 @@ function chooseOpsCommand(
     if (assParl) return assParl;
   }
   if (parl.fortification < 2) {
-    const fortParl = findCmd((x) => x.type === 'barricade' && x.nodeId === 'parliament');
+    const fortParl = findCmd((x) => x.type === 'fortify' && x.nodeId === 'parliament');
     if (fortParl) return fortParl;
   }
   if (getTotalRevUnits(parl) < 3) {
@@ -449,7 +441,7 @@ function chooseOpsCommand(
   // 8. Fortify & garrison Radio, Corvin, Széna, Csepel
   for (const nId of ['radio_building', 'corvin_kilian', 'szena_square', 'csepel_island', 'parliament'] as BudapestNodeId[]) {
     if (state.nodes[nId].control === 'revolutionary' && state.nodes[nId].fortification < 2) {
-      const fort = findCmd((x) => x.type === 'barricade' && x.nodeId === nId);
+      const fort = findCmd((x) => x.type === 'fortify' && x.nodeId === nId);
       if (fort) return fort;
     }
     if (state.nodes[nId].control === 'revolutionary' && getTotalRevUnits(state.nodes[nId]) < 3) {
@@ -471,7 +463,7 @@ function chooseOpsCommand(
   // 10. Mobilize or Assault anywhere useful
   const mobAny = findCmd((x) => x.type === 'mobilize');
   if (mobAny) return mobAny;
-  const fortAny = findCmd((x) => x.type === 'barricade' && Boolean(x.nodeId));
+  const fortAny = findCmd((x) => x.type === 'fortify' && Boolean(x.nodeId));
   if (fortAny) return fortAny;
 
   return null;
@@ -492,30 +484,97 @@ function resolvePendingChoiceForStrategy(
     return { nodeId: pc.validNodes[0] };
   }
 
-  if (pc.kind === 'R09_FREE_BARRICADE') {
-    if (state.nodes.parliament.control === 'revolutionary' && state.nodes.parliament.fortification < 3) {
-      return { nodeId: 'parliament' };
-    }
-    for (const nId of ['radio_building', 'corvin_kilian', 'szena_square', 'csepel_island'] as BudapestNodeId[]) {
+  if (pc.kind === 'R09_FREE_FORTIFY') {
+    for (const nId of ['parliament', 'radio_building', 'corvin_kilian', 'szena_square', 'csepel_island', ...ALL_NODES] as BudapestNodeId[]) {
       if (state.nodes[nId].control === 'revolutionary' && state.nodes[nId].fortification < 3) {
         return { nodeId: nId };
       }
     }
-    const openBr = ALL_BRIDGES.find((b) => state.bridges[b].state === 'open');
-    if (openBr) return { bridgeId: openBr };
-    return { skip: true };
+    if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+    if (strategy === 'random') {
+      const valid = ALL_NODES.filter((id) => getTotalRevUnits(state.nodes[id]) > 0);
+      return valid.length > 0 ? { nodeId: pickRandom(valid, rng) } : {};
+    }
+    const order: BudapestNodeId[] = [
+      'moricz_zsigmond',
+      'koztarsasag_sq',
+      'buda_castle',
+      'corvin_kilian',
+      'szena_square',
+      'csepel_island',
+      'radio_building',
+      'parliament',
+    ];
+    for (const nId of order) {
+      if (getTotalRevUnits(state.nodes[nId]) > 0) {
+        return { nodeId: nId };
+      }
+    }
+    return {};
   }
 
-  if (pc.kind === 'R16_BARRICADE_DANUBE') {
+  return { skip: true };
+  }
+
+  if (pc.kind === 'R16_FORTIFY_STRONGHOLDS') {
     if (pc.fortRemaining > 0) {
-      if (state.nodes.corvin_kilian.fortification < 3) return { nodeId: 'corvin_kilian' };
-      if (state.nodes.szena_square.fortification < 3) return { nodeId: 'szena_square' };
+      for (const nId of ['parliament', 'corvin_kilian', 'szena_square', 'radio_building', 'csepel_island', ...ALL_NODES] as BudapestNodeId[]) {
+        if (
+          !pc.chosenNodes.includes(nId) &&
+          state.nodes[nId].control === 'revolutionary' &&
+          state.nodes[nId].fortification < 3
+        ) {
+          return { nodeId: nId };
+        }
+      }
     }
-    if (pc.bridgesRemaining > 0) {
-      const openBr = ALL_BRIDGES.find((b) => state.bridges[b].state === 'open');
-      if (openBr) return { bridgeId: openBr };
+    if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+    if (strategy === 'random') {
+      const valid = ALL_NODES.filter((id) => getTotalRevUnits(state.nodes[id]) > 0);
+      return valid.length > 0 ? { nodeId: pickRandom(valid, rng) } : {};
     }
-    return { skip: true };
+    const order: BudapestNodeId[] = [
+      'moricz_zsigmond',
+      'koztarsasag_sq',
+      'buda_castle',
+      'corvin_kilian',
+      'szena_square',
+      'csepel_island',
+      'radio_building',
+      'parliament',
+    ];
+    for (const nId of order) {
+      if (getTotalRevUnits(state.nodes[nId]) > 0) {
+        return { nodeId: nId };
+      }
+    }
+    return {};
+  }
+
+  return { skip: true };
+  }
+
+  if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+    if (strategy === 'random') {
+      const valid = ALL_NODES.filter((id) => getTotalRevUnits(state.nodes[id]) > 0);
+      return valid.length > 0 ? { nodeId: pickRandom(valid, rng) } : {};
+    }
+    const order: BudapestNodeId[] = [
+      'moricz_zsigmond',
+      'koztarsasag_sq',
+      'buda_castle',
+      'corvin_kilian',
+      'szena_square',
+      'csepel_island',
+      'radio_building',
+      'parliament',
+    ];
+    for (const nId of order) {
+      if (getTotalRevUnits(state.nodes[nId]) > 0) {
+        return { nodeId: nId };
+      }
+    }
+    return {};
   }
 
   return { skip: true };
@@ -713,13 +772,13 @@ export function runBalanceSimulations(runsPerStrategy = 200): {
           day9Alarms.push(state.kremlinAlarm);
         }
 
-        if (state.step === 'HEADLINE') {
+        if (state.pendingChoice) {
+          const choice = resolvePendingChoiceForStrategy(state, strategy, rng);
+          applyPlan(planResolvePendingChoice(state, choice));
+        } else if (state.step === 'HEADLINE') {
           applyPlan(planResolveHeadline(state));
         } else if (state.step === 'ACTION_IMPULSES') {
-          if (state.pendingChoice) {
-            const choice = resolvePendingChoiceForStrategy(state, strategy, rng);
-            applyPlan(planResolvePendingChoice(state, choice));
-          } else if (state.opsSession) {
+          if (state.opsSession) {
             // Clear pinned Parliament if affordable with Supply
             if (
               strategy !== 'random' &&

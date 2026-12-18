@@ -1,12 +1,12 @@
 {
-  "version": "2.0-streamlined",
+  "version": "3.0-streamlined-no-bridges",
   "budapest_nodes": [
     {
       "id": "parliament",
       "name": "Parliament (Kossuth Sq.)",
       "side": "Pest",
       "neighbors": [
-        "margaret_bridge",
+        "szena_square",
         "radio_building",
         "koztarsasag_sq"
       ],
@@ -25,7 +25,7 @@
       "side": "Pest",
       "neighbors": [
         "parliament",
-        "chain_bridge",
+        "buda_castle",
         "koztarsasag_sq",
         "corvin_kilian"
       ],
@@ -61,7 +61,7 @@
       "neighbors": [
         "radio_building",
         "koztarsasag_sq",
-        "southern_bridges",
+        "moricz_zsigmond",
         "csepel_island"
       ],
       "initial_control": "neutral",
@@ -79,7 +79,7 @@
       "side": "Pest",
       "neighbors": [
         "corvin_kilian",
-        "southern_bridges"
+        "moricz_zsigmond"
       ],
       "initial_control": "revolutionary",
       "initial_units": {
@@ -95,7 +95,7 @@
       "name": "Szena Square",
       "side": "Buda",
       "neighbors": [
-        "margaret_bridge",
+        "parliament",
         "buda_castle"
       ],
       "initial_control": "revolutionary",
@@ -114,7 +114,7 @@
       "side": "Buda",
       "neighbors": [
         "szena_square",
-        "chain_bridge",
+        "radio_building",
         "moricz_zsigmond"
       ],
       "initial_control": "revolutionary",
@@ -131,7 +131,8 @@
       "side": "Buda",
       "neighbors": [
         "buda_castle",
-        "southern_bridges"
+        "corvin_kilian",
+        "csepel_island"
       ],
       "initial_control": "revolutionary",
       "initial_units": {
@@ -140,36 +141,6 @@
         "avh": 0,
         "soviet_armor": 0
       }
-    }
-  ],
-  "bridges": [
-    {
-      "id": "margaret_bridge",
-      "name": "Margaret Bridge",
-      "connects": [
-        "szena_square",
-        "parliament"
-      ],
-      "initial_state": "open"
-    },
-    {
-      "id": "chain_bridge",
-      "name": "Chain Bridge",
-      "connects": [
-        "buda_castle",
-        "radio_building"
-      ],
-      "initial_state": "open"
-    },
-    {
-      "id": "southern_bridges",
-      "name": "Southern Bridges (Petofi / Szabadsag)",
-      "connects": [
-        "moricz_zsigmond",
-        "corvin_kilian",
-        "csepel_island"
-      ],
-      "initial_state": "open"
     }
   ],
   "hungary_tracks": [

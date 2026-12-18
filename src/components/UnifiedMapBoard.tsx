@@ -1,7 +1,6 @@
 import { motion } from 'framer-motion';
-import { AlertTriangle, Shield, ShieldAlert } from 'lucide-react';
+import { Shield, ShieldAlert } from 'lucide-react';
 import {
-  MAP_V2_BRIDGES,
   MAP_V2_NODES,
   MAP_V2_TRACKS,
   getKremlinAlarmCoord,
@@ -10,20 +9,17 @@ import {
   getTurnTrackCoord,
 } from '../data/mapV1Coords';
 import { SHORT_NODE_NAMES, TRACK_HUB_SPACE_INDEX } from '../data/gameData';
-import { computeSupplyConnectivity } from '../engine/boardHelpers';
 import { useAnchorRegistry } from '../hooks/useAnchorRegistry';
-import { BridgeId, BudapestNodeId, GameState, HungaryTrackId } from '../types/game';
+import { BudapestNodeId, GameState, HungaryTrackId } from '../types/game';
 import { CubeCluster } from './WoodenCube';
 
 interface UnifiedMapBoardProps {
   state: GameState;
   targetableNodes: Set<BudapestNodeId>;
-  targetableBridges: Set<BridgeId>;
   targetableTracks: Set<HungaryTrackId>;
   selectedFromNode: BudapestNodeId | null;
   isDraggingCard: boolean;
   onClickNode: (nodeId: BudapestNodeId) => void;
-  onClickBridge: (bridgeId: BridgeId) => void;
   onClickTrack: (trackId: HungaryTrackId) => void;
   onClearPin: (nodeId: BudapestNodeId) => void;
 }
@@ -31,18 +27,14 @@ interface UnifiedMapBoardProps {
 export function UnifiedMapBoard({
   state,
   targetableNodes,
-  targetableBridges,
   targetableTracks,
   selectedFromNode,
   isDraggingCard,
   onClickNode,
-  onClickBridge,
   onClickTrack,
   onClearPin,
 }: UnifiedMapBoardProps) {
   const { registerAnchor } = useAnchorRegistry();
-  const { isolated } = computeSupplyConnectivity(state);
-  const isolatedSet = new Set(isolated);
 
   const dayCoord = getTurnTrackCoord(Math.max(1, state.day));
   const alarmCoord = getKremlinAlarmCoord(state.kremlinAlarm);
@@ -53,29 +45,11 @@ export function UnifiedMapBoard({
     <div className="wargame-panel rounded-sm p-1 flex items-center justify-center h-full max-w-full">
       <div className="relative aspect-[16/9] h-full max-h-full max-w-full overflow-hidden border border-[#5a574f] bg-[#e8e2d2]">
         <img
-          src={`${import.meta.env.BASE_URL}art/map_v2.jpeg`}
+          src={`${import.meta.env.BASE_URL}art/map_v3.jpeg`}
           alt="1956: The Hungarian Revolution Game Board"
           draggable={false}
           className="w-full h-full object-contain block pointer-events-none select-none"
         />
-
-        {/* v2 Map Legend Patches (Hidden Alarm Chits [7/8/9] & 17 Rebels / 4 Army Pool) */}
-        <div
-          style={{ left: '12.0%', top: '87.6%', width: '9.8%', height: '2.1%' }}
-          className="absolute z-10 bg-[#f5eedb] flex items-center justify-center pointer-events-none select-none"
-        >
-          <span className="font-ui-display text-[#1e1d1a] text-[clamp(5.5px,0.68vw,10.5px)] leading-none tracking-tight whitespace-nowrap">
-            Hidden Alarm Chit Space: [7 / 8 / 9]
-          </span>
-        </div>
-        <div
-          style={{ left: '68.4%', top: '84.5%', width: '22.8%', height: '2.1%' }}
-          className="absolute z-10 bg-[#f5edd8] flex items-center justify-start pl-[0.3%] pointer-events-none select-none"
-        >
-          <span className="font-ui-display text-[#1e1d1a] text-[clamp(6.5px,0.78vw,12px)] leading-none tracking-tight whitespace-nowrap">
-            17 Rebels, 4 Army • Max 4 per node
-          </span>
-        </div>
 
         {/* Turn Track Live Day Marker */}
         <motion.div
@@ -93,7 +67,6 @@ export function UnifiedMapBoard({
           const coords = MAP_V2_NODES[nodeId];
           const isTarget = targetableNodes.has(nodeId);
           const isSelectedFrom = selectedFromNode === nodeId;
-          const isIsolated = isolatedSet.has(nodeId);
 
           const ringColor =
             node.control === 'revolutionary'
@@ -186,63 +159,7 @@ export function UnifiedMapBoard({
                     PIN
                   </button>
                 )}
-                {isIsolated && (
-                  <span
-                    title="Isolated from Csepel & Győr supply pipelines"
-                    className="inline-flex items-center gap-0.5 px-0.5 rounded bg-[#b58300] text-[#1e1813] font-ui-display text-[7.5px] font-bold"
-                  >
-                    <AlertTriangle className="w-2.5 h-2.5" />
-                  </span>
-                )}
               </div>
-            </div>
-          );
-        })}
-
-        {/* 3 Danube Bridges: Highlight active printed slot on map_v2.jpeg */}
-        {(Object.keys(MAP_V2_BRIDGES) as BridgeId[]).map((bridgeId) => {
-          const bridge = state.bridges[bridgeId];
-          const cfg = MAP_V2_BRIDGES[bridgeId];
-          const activeSlot = cfg.slots[bridge.state];
-          const isTarget = targetableBridges.has(bridgeId);
-
-          const slotRingCls =
-            bridge.state === 'open'
-              ? 'border-[#255941] bg-[#255941]/20'
-              : bridge.state === 'barricaded'
-                ? 'border-[#b58300] bg-[#e0b341]/30'
-                : 'border-[#9a3534] bg-[#9a3534]/30';
-
-          return (
-            <div key={bridgeId}>
-              {/* Full bridge plaque drop-zone & click target */}
-              <button
-                type="button"
-                ref={(el) => registerAnchor(`bridge:${bridgeId}`, el)}
-                data-drop-zone={`bridge:${bridgeId}`}
-                onClick={() => isTarget && onClickBridge(bridgeId)}
-                title={`${bridge.name}: ${bridge.state.toUpperCase()}`}
-                style={{
-                  left: `${cfg.center.x}%`,
-                  top: `${cfg.center.y}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                className={`absolute z-10 w-[8.0%] h-[3.4%] rounded-sm transition-all ${
-                  isTarget
-                    ? 'target-glow bg-[#e0b341]/20'
-                    : isDraggingCard
-                      ? 'ring-1 ring-[#c49a3a]/80'
-                      : 'cursor-default'
-                }`}
-              />
-
-              {/* Active Status Highlight Box over printed OPEN | BARRICADED | SOVIET */}
-              <motion.div
-                animate={{ left: `${activeSlot.x}%`, top: `${activeSlot.y}%` }}
-                transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                style={{ transform: 'translate(-50%, -50%)' }}
-                className={`absolute z-20 w-[2.7%] h-[1.7%] rounded-[2px] border-2 pointer-events-none ${slotRingCls}`}
-              />
             </div>
           );
         })}

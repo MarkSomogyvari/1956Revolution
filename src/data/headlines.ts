@@ -103,8 +103,7 @@ export const HEADLINES: HeadlineEvent[] = [
     date: 'Nov 4',
     title: 'Operation Whirlwind Unleashed',
     subtitle: 'Dawn artillery opens fire on every bridge and barracks. "Help Hungary!" echoes over the radio.',
-    effectSummary:
-      'Margaret Bridge shifts toward Soviet (if already Soviet, +1 Soviet Armor at Parliament); +1 Soviet Armor at Corvin/Kilian.',
+    effectSummary: '+1 Soviet Armor at Parliament; +1 Soviet Armor at Corvin/Kilian.',
     effectId: 'DAY13_WHIRLWIND',
   },
 ];

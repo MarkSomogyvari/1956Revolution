@@ -45,7 +45,7 @@ function esc(str = '') {
 
 const FACTION_META = {
   Students: { color: '#2f5c8f', dark: '#1e3e63', bonus: 'Students: 1-Op Reform' },
-  'Street Fighters': { color: '#9e2a2b', dark: '#691819', bonus: 'Fighters: 1-Op/+2 Corvin·Széna · Cross Barricade' },
+  'Street Fighters': { color: '#9e2a2b', dark: '#691819', bonus: 'Fighters: Move ≤3 · 1-Op/+2 Corvin·Széna' },
   Workers: { color: '#b58300', dark: '#7a5700', bonus: 'Workers: 2× Csepel · +1 Sup Hub' },
   Army: { color: '#2d6a4f', dark: '#1b4332', bonus: 'Army: +1 Combat · Place Army Cube' },
   Friction: { color: '#7b2d26', dark: '#4b1813', bonus: 'Friction: Fires on Ops (1 Supply to Reserve)' },
@@ -210,43 +210,6 @@ function buildBoardHtml(mapDataUri) {
     object-fit: fill;
   }
 
-  /* Percentage-anchored v2/Rebels patches matching assets/map_v2.png */
-  .patch-alarm {
-    position: absolute;
-    left: 12.0%;
-    top: 87.55%;
-    width: 9.8%;
-    height: 2.15%;
-    background: #f5eedb;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 7.7pt;
-    font-weight: 500;
-    color: #1d1c19;
-    letter-spacing: 0.05pt;
-    white-space: nowrap;
-  }
-  .patch-pool {
-    position: absolute;
-    left: 68.3%;
-    top: 84.5%;
-    width: 23.0%;
-    height: 2.1%;
-    background: #f5edd8;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 0.3%;
-    font-family: 'Oswald', 'Arial Narrow', sans-serif;
-    font-size: 9.2pt;
-    font-weight: 500;
-    color: #1d1c19;
-    letter-spacing: 0.1pt;
-    white-space: nowrap;
-  }
-
   .bottom-strip {
     width: 404mm;
     height: 24mm;
@@ -303,13 +266,11 @@ function buildBoardHtml(mapDataUri) {
         </div>
         <span class="banner-title">1956: The Hungarian Revolution</span>
       </div>
-      <div class="banner-sub">Official Tabletop Map Board &bull; A3 Landscape Print Edition (v2.0) &bull; Survive Nov 4 &amp; Maximize Legacy</div>
+      <div class="banner-sub">Official Tabletop Map Board &bull; A3 Landscape Print Edition (v3.1) &bull; Survive Nov 4 &amp; Maximize Legacy</div>
     </div>
 
     <div class="board-frame">
       <img src="${mapDataUri}" alt="1956 Budapest & Hungary Map" />
-      <div class="patch-alarm">Hidden Alarm Chit Space: [7 / 8 / 9]</div>
-      <div class="patch-pool">17 Rebels, 4 Army &bull; Max 4 per node</div>
     </div>
 
     <div class="bottom-strip">
@@ -325,7 +286,7 @@ function buildBoardHtml(mapDataUri) {
       <div class="strip-block">
         <h4>Phase &amp; Deck Reminders</h4>
         <p><strong>Phase 1 (Days 1&ndash;9):</strong> 3 Impulses &bull; Hand 5 &bull; Mid Day 4, Late Day 8.<br/>
-        <strong>Phase 2 (Days 10&ndash;13 / Alarm &ge; Chit):</strong> 4 Impulses &bull; Hand 4 &bull; <strong>W06 enters Day 12 Dawn</strong>.</p>
+        <strong>Phase 2 (Days 10&ndash;13 / Alarm &ge; Chit):</strong> 4 Impulses &bull; Hand 4 &bull; <strong>-2 Supply/night</strong> &bull; <strong>W06 Day 12</strong>.</p>
       </div>
       <div class="strip-block">
         <h4>Immediate Defeat &amp; Survival</h4>
@@ -672,7 +633,7 @@ function buildRulebookHtml(rulebookMd) {
   <div class="cover-banner">
     <div>
       <h1>1956: The Hungarian Revolution</h1>
-      <div class="sub">Official Tabletop Rulebook &amp; Field Manual &bull; Edition v2.0 (Rebels &amp; Reformist Army)</div>
+      <div class="sub">Official Tabletop Rulebook &amp; Field Manual &bull; Edition v3.1 (Rebels &amp; Reformist Army)</div>
     </div>
     <div class="cover-badge">SOLO WARGAME<br/>OCT 23 &ndash; NOV 4</div>
   </div>
@@ -692,7 +653,7 @@ function buildRulebookHtml(rulebookMd) {
         <strong>Soviet / ÁVH Attack &amp; Twilight:</strong><br/>
         Enemy rolls <code>1d6 + Card Str + Local Soviet Tanks (max +2)</code> vs. <code>3 + Local Rev Str + Fortifications</code>.<br/>
         Hit damages Fortification first; if Fort = 0, removes 1 Rev cube. <strong>If flipped to Enemy, clear ALL Fortifications.</strong><br/>
-        <strong>Twilight:</strong> Supply loss = <code>ceil(Isolated / 2)</code>. Radio held &amp; unjammed = <code>+1 Legacy</code> (+ discard 1 Phase 2 AI card).
+        <strong>Twilight:</strong> Radio held &amp; unjammed = <code>+1 Legacy</code> (+ discard 1 Phase 2 AI card). <strong>Phase 2 Upkeep:</strong> Pay <code>2 Supply</code>/night (shortfall = remove 1 Rev cube/pt).
       </div>
     </div>
   </div>
@@ -872,7 +833,7 @@ function buildCardsHtml(cardsData) {
       'Faction Action Bonuses',
       [
         '<strong>Students:</strong> Political Reform costs <strong>1 Op</strong> (instead of 2).',
-        '<strong>Street Fighters:</strong> Move across <strong>Barricaded</strong> bridges. Assault costs <strong>1 Op</strong> and gains <strong>+2 combat</strong> in Corvin/Kilian or Széna Sq.',
+        '<strong>Street Fighters:</strong> Move up to <strong>3 cubes</strong> (instead of 2). Assault costs <strong>1 Op</strong> and gains <strong>+2 combat</strong> in Corvin/Kilian or Széna Sq.',
         '<strong>Workers:</strong> Mobilize places <strong>2 Rebels</strong> at Csepel Island, or gains <strong>+1 Supply</strong> (max 5) when clearing a Hub. Sabotage also clears ÁVH blockade.',
         '<strong>Army (after R04):</strong> Mobilize places <strong>1 Army cube</strong> (Power 2; 1 if arrested). Assault gains <strong>+1 combat</strong>.',
       ],
@@ -881,12 +842,12 @@ function buildCardsHtml(cardsData) {
     renderAidPokerCard(
       'Supply, Army & Reserve',
       [
-        '<strong>Supply Cap:</strong> Maximum <strong>5 Supply</strong> at any time.',
+        '<strong>Supply Cap &amp; Upkeep:</strong> Max <strong>5 Supply</strong>. In Phase 2, pay <strong>2 Supply</strong> at Twilight (shortfall = remove 1 Rev cube/pt).',
         '<strong>Emergency Reserve:</strong> Discard any non-Friction card for <strong>1 Op</strong> + clear 1 condition OR <strong>+1 Supply</strong>. Friction cards cost <strong>1 Supply</strong> to discard safely.',
         '<strong>Stacking Limit:</strong> Max <strong>4 Rev cubes</strong> per Budapest node (17 Rebels, 4 Army total pool).',
         '<strong>Fortification Loss:</strong> If a stronghold flips to Soviet/ÁVH, remove ALL Fortifications there.',
       ],
-      'Core Limits v2.0'
+      'Core Limits v3.1'
     ),
     renderBlankPokerCard(1),
     renderBlankPokerCard(2),
@@ -1355,17 +1316,16 @@ function buildDayEventsHtml(headlines, configData) {
     </div>
     <div style="font-family:'Oswald',sans-serif; font-size:7.8pt; text-transform:uppercase; color:#2f3a2c; margin-bottom:1.2mm;">Fortification (+1) &amp; Pinned Markers</div>
     <div style="display:flex; flex-wrap:wrap; gap:2mm; margin-bottom:3.5mm;">
-      ${Array.from({ length: 6 }, () => '<div class="chit-token" style="background:#c2c6b0;">FORT</div>').join('')}
+      ${Array.from({ length: 8 }, () => '<div class="chit-token" style="background:#c2c6b0;">FORT</div>').join('')}
       ${Array.from({ length: 4 }, () => '<div class="chit-token" style="background:#6d4368; color:#fff;">PIN</div>').join('')}
     </div>
-    <div style="font-family:'Oswald',sans-serif; font-size:7.8pt; text-transform:uppercase; color:#2f3a2c; margin-bottom:1.2mm;">Track Markers &amp; Bridge State Chits</div>
+    <div style="font-family:'Oswald',sans-serif; font-size:7.8pt; text-transform:uppercase; color:#2f3a2c; margin-bottom:1.2mm;">Track Markers &amp; ÁVH Hub Blockade Chits</div>
     <div style="display:flex; flex-wrap:wrap; gap:2mm;">
       <div class="chit-token" style="background:#e0b341;">DAY</div>
       <div class="chit-token" style="background:#9a3534; color:#fff;">ALM</div>
       <div class="chit-token" style="background:#255941; color:#fff;">LEG</div>
       <div class="chit-token" style="background:#495240; color:#fff;">SUP</div>
-      ${Array.from({ length: 3 }, () => '<div class="chit-token" style="background:#e0b341;">BARR</div>').join('')}
-      ${Array.from({ length: 3 }, () => '<div class="chit-token" style="background:#9a3534; color:#fff;">SOV</div>').join('')}
+      ${Array.from({ length: 2 }, () => '<div class="chit-token" style="background:#6d4368; color:#fff; width:13mm;">ÁVH HUB</div>').join('')}
     </div>`;
 
   const turnCardHtml = `
@@ -1373,7 +1333,7 @@ function buildDayEventsHtml(headlines, configData) {
       <li style="margin-bottom:1.5mm;"><strong>Dawn &amp; Supply:</strong> Advance Day. Clear Pins/Jams. Inject waves (Day 4 Mid, Day 8 Late, <strong>Day 12 W06 bottom</strong>). Collect Győr (+1 Sup), Csepel R05 (+1 Sup), Miskolc Even Days Phase 1 (+1 Rebel on Csepel). <strong>Supply cap = 5.</strong> Refill hand (5 in P1, 4 in P2, 3 on Nov 4 if Kádár).</li>
       <li style="margin-bottom:1.5mm;"><strong>Morning Headline:</strong> Reveal &amp; resolve today's Day-Start Event card.</li>
       <li style="margin-bottom:1.5mm;"><strong>Impulses (3 in P1 / 4 in P2):</strong> Alternate 1 Player Card (Ops, Event, or Reserve) &harr; 1 Soviet AI Card.</li>
-      <li style="margin-bottom:1.5mm;"><strong>Twilight:</strong> Bridge Isolation loses <code>ceil(iso/2)</code> Supply. Radio held = +1 Legacy (+ discard 1 Phase 2 AI card).</li>
+      <li style="margin-bottom:1.5mm;"><strong>Twilight:</strong> Radio held = +1 Legacy (+ discard 1 Phase 2 AI card). <strong>Phase 2 Upkeep:</strong> Pay <strong>2 Supply</strong>/night (shortfall = remove 1 Rev cube/pt).</li>
       <li><strong>Night:</strong> Check defeat (Parliament lost, 0 held, Alarm=10 &amp; Day&lt;9). Trigger Phase 2 after Day 9 or Alarm &ge; Chit.</li>
     </ol>`;
 
@@ -1382,7 +1342,7 @@ function buildDayEventsHtml(headlines, configData) {
       <p style="margin-bottom:2mm;"><strong>Rev Units (Finite Pool 21):</strong> <strong>17 Rebels</strong> (Power 1) + <strong>4 Army</strong> (Power 2, or 1 if Maléter arrested). Max <strong>4 cubes/node</strong>.</p>
       <p style="margin-bottom:2mm;"><strong>Rev Assault:</strong> <code>1d6 + Local Str + Fort + Support(+1) + Mod</code> vs. <code>4 + Enemy Str</code>. Hit removes 1 Enemy (2 on +3). Roll 1&ndash;2 miss loses 1 cube.</p>
       <p style="margin-bottom:2mm;"><strong>Soviet Attack:</strong> <code>1d6 + Card Str + Local Tanks(max+2)</code> vs. <code>3 + Rev Str + Fort</code>. Hits strip Fort first. <strong>Enemy flip clears ALL Fortifications!</strong></p>
-      <p><strong>Danube Bridges:</strong> <em>Barricaded</em> blocks movement (except <em>Street Fighters</em>) &amp; blocks Supply lines; <em>Soviet</em> is hostile.</p>
+      <p><strong>Danube Crossings &amp; Fortify:</strong> Direct Buda&ndash;Pest routes (blocked by R20 for 1 day). <strong>Fortify (1 Op):</strong> +1 Fort (max 3).</p>
     </div>`;
 
   const p1 = [1, 2, 3, 4].map((d) => renderDayEventCard(byDay(d), photoUris.get(d), cfgByDay(d))).join('');
@@ -1392,7 +1352,7 @@ function buildDayEventsHtml(headlines, configData) {
     renderDayEventCard(byDay(13), photoUris.get(13), cfgByDay(13)),
     renderUtilityDayCard('Cutout Chits & Hidden Thresholds', 'TOKENS', chitCardHtml),
     renderUtilityDayCard('Daily Sequence & Supply Rules', 'TURN AID', turnCardHtml),
-    renderUtilityDayCard('Combat, Bridges & Rebel Limits', 'COMBAT AID', combatCardHtml),
+    renderUtilityDayCard('Combat, Upkeep & Rebel Limits', 'COMBAT AID', combatCardHtml),
   ].join('');
   const p5 = Array.from({ length: 4 }, () => renderDayBackSlot()).join('');
 
@@ -1689,7 +1649,7 @@ function main() {
   const configData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/game_config.json'), 'utf8'));
   const rulebookMd = fs.readFileSync(path.join(ROOT, 'docs/RULEBOOK.md'), 'utf8');
   const headlines = parseHeadlinesFromTs();
-  const mapDataUri = toDataUri(path.join(ROOT, 'assets/map_v2.png'));
+  const mapDataUri = toDataUri(path.join(ROOT, 'assets/map_v3.jpeg'));
 
   const jobs = [
     {

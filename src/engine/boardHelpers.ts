@@ -1,5 +1,4 @@
 import {
-  BridgeId,
   BudapestNodeId,
   BudapestNodeState,
   CardFaction,
@@ -86,109 +85,33 @@ export function isWestTrackOpen(state: GameState): boolean {
 }
 
 /**
- * Returns the bridges connecting two Budapest nodes (if they cross the Danube).
- */
-export function getBridgesBetween(a: BudapestNodeId, b: BudapestNodeId): BridgeId[] {
-  const bridges: BridgeId[] = [];
-  for (const br of MAP_DATA.bridges) {
-    const conn = br.connects as BudapestNodeId[];
-    if (conn.includes(a) && conn.includes(b)) {
-      bridges.push(br.id as BridgeId);
-    }
-  }
-  return bridges;
-}
-
-/**
- * Returns reachable neighbor Budapest nodes from `nodeId`.
- * Crossing the Danube requires at least one connecting bridge in `'open'` state
- * (unless `allowBarricadedBridge` is true, e.g. Street Fighters or special moves),
- * and is blocked altogether if `budaPestSeveredToday` is active.
+ * Returns direct neighbor Budapest nodes from `nodeId` (Danube crossings are normal edges).
+ * When `respectDanubeSever` is true and `budaPestSeveredToday` is active, cross-Danube edges
+ * (`origin.side !== target.side`) are excluded.
  */
 export function getAdjacentBudapestNodes(
   nodeId: BudapestNodeId,
   state: GameState,
-  options?: { allowBarricadedBridge?: boolean }
+  options?: { respectDanubeSever?: boolean }
 ): BudapestNodeId[] {
   const def = MAP_DATA.budapest_nodes.find((n) => n.id === nodeId);
   if (!def) return [];
 
-  const result = new Set<BudapestNodeId>();
+  const result: BudapestNodeId[] = [];
   const sourceSide = state.nodes[nodeId].side;
 
   for (const neighbor of def.neighbors) {
-    if (neighbor === 'margaret_bridge' || neighbor === 'chain_bridge' || neighbor === 'southern_bridges') {
-      const br = state.bridges[neighbor as BridgeId];
-      if (!br) continue;
-      const canCross =
-        br.state === 'open' ||
-        (options?.allowBarricadedBridge && br.state === 'barricaded');
-      if (!canCross) continue;
-      for (const endId of br.connects) {
-        if (endId !== nodeId) {
-          const targetSide = state.nodes[endId].side;
-          if (state.flags.budaPestSeveredToday && sourceSide !== targetSide) {
-            continue;
-          }
-          result.add(endId);
-        }
-      }
-    } else {
-      const targetId = neighbor as BudapestNodeId;
+    const targetId = neighbor as BudapestNodeId;
+    if (options?.respectDanubeSever && state.flags.budaPestSeveredToday) {
       const targetSide = state.nodes[targetId].side;
-      if (state.flags.budaPestSeveredToday && sourceSide !== targetSide) {
-        continue;
-      }
-      result.add(targetId);
+      if (sourceSide !== targetSide) continue;
+    }
+    if (!result.includes(targetId)) {
+      result.push(targetId);
     }
   }
 
-  return Array.from(result);
-}
-
-/**
- * Computes which Revolutionary-controlled Budapest nodes are connected to at least one
- * supply origin: Csepel Island (if rev-controlled) OR Széna Square (if West Track / Győr is open).
- * Traverses friendly Revolutionary nodes and `'open'` Danube bridges.
- */
-export function computeSupplyConnectivity(state: GameState): {
-  supplied: Set<BudapestNodeId>;
-  isolated: BudapestNodeId[];
-} {
-  const supplied = new Set<BudapestNodeId>();
-  const queue: BudapestNodeId[] = [];
-
-  if (state.nodes.csepel_island.control === 'revolutionary') {
-    supplied.add('csepel_island');
-    queue.push('csepel_island');
-  }
-  if (state.nodes.szena_square.control === 'revolutionary' && isWestTrackOpen(state)) {
-    if (!supplied.has('szena_square')) {
-      supplied.add('szena_square');
-      queue.push('szena_square');
-    }
-  }
-
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    const neighbors = getAdjacentBudapestNodes(curr, state, { allowBarricadedBridge: false });
-    for (const next of neighbors) {
-      if (supplied.has(next)) continue;
-      if (state.nodes[next].control === 'revolutionary') {
-        supplied.add(next);
-        queue.push(next);
-      }
-    }
-  }
-
-  const isolated: BudapestNodeId[] = [];
-  for (const node of Object.values(state.nodes)) {
-    if (node.control === 'revolutionary' && !supplied.has(node.id)) {
-      isolated.push(node.id);
-    }
-  }
-
-  return { supplied, isolated };
+  return result;
 }
 
 export function getBudapestRevStrongholdCount(state: GameState): number {

@@ -2,7 +2,6 @@ import rawCards from '../../data/cards.json';
 import rawMap from '../../data/map.json';
 import rawConfig from '../../data/game_config.json';
 import {
-  BridgeId,
   BudapestNodeId,
   CardFaction,
   HungaryTrackId,
@@ -47,12 +46,6 @@ export const BUDAPEST_NODE_COORDS: Record<BudapestNodeId, Point> = {
   csepel_island: { x: 515, y: 446 },
 };
 
-export const BRIDGE_COORDS: Record<BridgeId, Point> = {
-  margaret_bridge: { x: 328, y: 96 },
-  chain_bridge: { x: 342, y: 256 },
-  southern_bridges: { x: 374, y: 396 },
-};
-
 export const SHORT_NODE_NAMES: Record<BudapestNodeId, string> = {
   parliament: 'Parliament',
   radio_building: 'Radio Building',
@@ -62,12 +55,6 @@ export const SHORT_NODE_NAMES: Record<BudapestNodeId, string> = {
   szena_square: 'Széna Square',
   buda_castle: 'Buda Castle',
   moricz_zsigmond: 'Móricz Circus',
-};
-
-export const SHORT_BRIDGE_NAMES: Record<BridgeId, string> = {
-  margaret_bridge: 'Margaret Br.',
-  chain_bridge: 'Chain Bridge',
-  southern_bridges: 'Southern Br.',
 };
 
 /** Coordinates on the 600x450 (4:3) Hungary Strategic Board */

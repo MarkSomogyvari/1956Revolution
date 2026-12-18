@@ -8,8 +8,6 @@ import {
 } from '../data/gameData';
 import { HEADLINES } from '../data/headlines';
 import {
-  BridgeId,
-  BridgeNodeState,
   BudapestNodeId,
   BudapestNodeState,
   ControlState,
@@ -26,7 +24,6 @@ import {
   MAX_SUPPLY,
   REV_UNIT_TYPES,
   canAddRevUnitsToNode,
-  computeSupplyConnectivity,
   emptyUnits,
   evaluateFinalLegacy,
   getAdjacentBudapestNodes,
@@ -113,17 +110,6 @@ export function createInitialState(seed = 19561023): GameState {
     };
   }
 
-  const bridges = {} as Record<BridgeId, BridgeNodeState>;
-  for (const b of MAP_DATA.bridges) {
-    const id = b.id as BridgeId;
-    bridges[id] = {
-      id,
-      name: b.name,
-      connects: b.connects as [BudapestNodeId, ...BudapestNodeId[]],
-      state: 'open',
-    };
-  }
-
   const tracks = {} as Record<HungaryTrackId, HungaryTrackState>;
   for (const t of MAP_DATA.hungary_tracks) {
     const id = t.id as HungaryTrackId;
@@ -155,7 +141,6 @@ export function createInitialState(seed = 19561023): GameState {
     legacy: CONFIG_DATA.tracks.legacy.initial,
     supply: 2,
     nodes,
-    bridges,
     tracks,
     revDeck: shuffledRev.result,
     revHand: [],
@@ -203,14 +188,6 @@ function cloneNodes(nodes: Record<BudapestNodeId, BudapestNodeState>): Record<Bu
   const out = {} as Record<BudapestNodeId, BudapestNodeState>;
   for (const key of Object.keys(nodes) as BudapestNodeId[]) {
     out[key] = { ...nodes[key], units: { ...nodes[key].units } };
-  }
-  return out;
-}
-
-function cloneBridges(bridges: Record<BridgeId, BridgeNodeState>): Record<BridgeId, BridgeNodeState> {
-  const out = {} as Record<BridgeId, BridgeNodeState>;
-  for (const key of Object.keys(bridges) as BridgeId[]) {
-    out[key] = { ...bridges[key] };
   }
   return out;
 }
@@ -413,12 +390,6 @@ export function applyEvent(state: GameState, event: TabletopEvent): GameState {
       const nodes = cloneNodes(state.nodes);
       nodes[event.nodeId].pinned = event.pinned;
       return { ...state, nodes };
-    }
-
-    case 'SET_BRIDGE_STATE': {
-      const bridges = cloneBridges(state.bridges);
-      bridges[event.bridgeId].state = event.state;
-      return { ...state, bridges };
     }
 
     case 'ADVANCE_TRACK': {
@@ -632,10 +603,9 @@ function syncNodeControlAfterChange(rec: EventRecorder, nodeId: BudapestNodeId) 
 
 function findStrongestFriendlyNeighbor(
   state: GameState,
-  target: BudapestNodeId,
-  allowBarricaded = false
+  target: BudapestNodeId
 ): BudapestNodeId | null {
-  const neighbors = getAdjacentBudapestNodes(target, state, { allowBarricadedBridge: allowBarricaded });
+  const neighbors = getAdjacentBudapestNodes(target, state);
   let best: BudapestNodeId | null = null;
   let bestCount = 0;
   for (const nb of neighbors) {
@@ -659,7 +629,7 @@ function performRevAssault(
 ): boolean {
   const node = rec.state.nodes[nodeId];
   const localStrength = getRevCombatStrength(node, rec.state);
-  const supportNode = findStrongestFriendlyNeighbor(rec.state, nodeId, false);
+  const supportNode = findStrongestFriendlyNeighbor(rec.state, nodeId);
   const supportUnits = supportNode ? 1 : 0;
   const antiTank = node.antiTankBonus && node.units.soviet > 0 ? 1 : 0;
 
@@ -996,13 +966,7 @@ export function planResolveHeadline(state: GameState): PlanResult {
       rec.emit({ type: 'ADVANCE_TRACK', trackId: 'south_track', delta: 1 });
       break;
     case 'DAY13_WHIRLWIND':
-      if (rec.state.bridges.margaret_bridge.state === 'open') {
-        rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: 'margaret_bridge', state: 'soviet' });
-      } else if (rec.state.bridges.margaret_bridge.state === 'barricaded') {
-        rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: 'margaret_bridge', state: 'open' });
-      } else {
-        rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'soviet', count: 1 });
-      }
+      rec.emit({ type: 'ADD_UNITS', nodeId: 'parliament', unitType: 'soviet', count: 1 });
       rec.emit({ type: 'ADD_UNITS', nodeId: 'corvin_kilian', unitType: 'soviet', count: 1 });
       break;
   }
@@ -1352,15 +1316,20 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
           removed++;
         }
       }
-      awaitingChoice = true;
-      rec.emit({
-        type: 'SET_PENDING_CHOICE',
-        choice: {
-          kind: 'R09_FREE_BARRICADE',
-          cardId: 'R09',
-          prompt: 'Soviet Tactical Pullback: Choose any Open Bridge to barricade or any Revolutionary stronghold to fortify (+1).',
-        },
-      });
+      const canFortify = ALL_BUDAPEST_IDS.some(
+        (id) => rec.state.nodes[id].control === 'revolutionary' && rec.state.nodes[id].fortification < 3
+      );
+      if (canFortify) {
+        awaitingChoice = true;
+        rec.emit({
+          type: 'SET_PENDING_CHOICE',
+          choice: {
+            kind: 'R09_FREE_FORTIFY',
+            cardId: 'R09',
+            prompt: 'Soviet Tactical Pullback: Choose any Revolutionary stronghold to fortify (+1, max 3).',
+          },
+        });
+      }
       rec.log('player', `Event — Soviet Tactical Pullback: Removed ${removed} Soviet unit(s), Alarm -1.`);
       break;
     }
@@ -1407,19 +1376,27 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
       }
       break;
 
-    case 'R16':
-      awaitingChoice = true;
-      rec.emit({
-        type: 'SET_PENDING_CHOICE',
-        choice: {
-          kind: 'R16_BARRICADE_DANUBE',
-          cardId: 'R16',
-          prompt: 'Barricade the Danube: Click up to 2 Open Bridges to barricade, then fortify Széna Sq. or Corvin/Kilian (+1).',
-          bridgesRemaining: 2,
-          fortRemaining: 1,
-        },
-      });
+    case 'R16': {
+      const eligible = ALL_BUDAPEST_IDS.filter(
+        (id) => rec.state.nodes[id].control === 'revolutionary' && rec.state.nodes[id].fortification < 3
+      );
+      if (eligible.length > 0) {
+        awaitingChoice = true;
+        rec.emit({
+          type: 'SET_PENDING_CHOICE',
+          choice: {
+            kind: 'R16_FORTIFY_STRONGHOLDS',
+            cardId: 'R16',
+            prompt: 'Barricade the Danube: Choose up to 2 different Revolutionary strongholds to fortify (+1 each, max 3).',
+            fortRemaining: Math.min(2, eligible.length),
+            chosenNodes: [],
+          },
+        });
+      } else {
+        rec.log('player', 'Event — Barricade the Danube: All Revolutionary strongholds are already at max fortification (3).');
+      }
       break;
+    }
 
     case 'R17':
       rec.emit({ type: 'RETREAT_TRACK', trackId: 'northeast_track', delta: 1 });
@@ -1453,7 +1430,7 @@ export function planPlayCardForEvent(state: GameState, cardId: string): PlanResu
 
 export function planResolvePendingChoice(
   state: GameState,
-  target: { nodeId?: BudapestNodeId; bridgeId?: BridgeId; skip?: boolean }
+  target: { nodeId?: BudapestNodeId; skip?: boolean }
 ): PlanResult {
   const rec = new EventRecorder(state);
   const pc = rec.state.pendingChoice;
@@ -1468,11 +1445,8 @@ export function planResolvePendingChoice(
     return { finalState: rec.state, events: rec.events };
   }
 
-  if (pc.kind === 'R09_FREE_BARRICADE') {
-    if (target.bridgeId && rec.state.bridges[target.bridgeId].state === 'open') {
-      rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: target.bridgeId, state: 'barricaded' });
-      rec.log('player', `Free Barricade placed on ${rec.state.bridges[target.bridgeId].name}.`);
-    } else if (
+  if (pc.kind === 'R09_FREE_FORTIFY') {
+    if (
       target.nodeId &&
       rec.state.nodes[target.nodeId].control === 'revolutionary' &&
       rec.state.nodes[target.nodeId].fortification < 3
@@ -1487,44 +1461,79 @@ export function planResolvePendingChoice(
     return { finalState: rec.state, events: rec.events };
   }
 
-  if (pc.kind === 'R16_BARRICADE_DANUBE') {
+  if (pc.kind === 'R16_FORTIFY_STRONGHOLDS') {
     if (target.skip) {
       rec.emit({ type: 'SET_PENDING_CHOICE', choice: null });
       runSovietImpulseInternal(rec);
       return { finalState: rec.state, events: rec.events };
     }
-    let bRem = pc.bridgesRemaining;
-    let fRem = pc.fortRemaining;
-
-    if (target.bridgeId && bRem > 0 && rec.state.bridges[target.bridgeId].state === 'open') {
-      rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: target.bridgeId, state: 'barricaded' });
-      rec.log('player', `Barricaded ${rec.state.bridges[target.bridgeId].name}.`);
-      bRem--;
-    } else if (
+    if (
       target.nodeId &&
-      fRem > 0 &&
-      (target.nodeId === 'szena_square' || target.nodeId === 'corvin_kilian')
+      pc.fortRemaining > 0 &&
+      !pc.chosenNodes.includes(target.nodeId) &&
+      rec.state.nodes[target.nodeId].control === 'revolutionary' &&
+      rec.state.nodes[target.nodeId].fortification < 3
     ) {
       rec.emit({ type: 'CHANGE_FORTIFICATION', nodeId: target.nodeId, delta: 1 });
       rec.log('player', `Fortified ${rec.state.nodes[target.nodeId].name} (+1).`);
-      fRem--;
-    } else {
+      const nextChosen = [...pc.chosenNodes, target.nodeId];
+      const fRem = pc.fortRemaining - 1;
+      const moreEligible = ALL_BUDAPEST_IDS.some(
+        (id) =>
+          !nextChosen.includes(id) &&
+          rec.state.nodes[id].control === 'revolutionary' &&
+          rec.state.nodes[id].fortification < 3
+      );
+      if (fRem <= 0 || !moreEligible) {
+        rec.emit({ type: 'SET_PENDING_CHOICE', choice: null });
+        runSovietImpulseInternal(rec);
+      } else {
+        rec.emit({
+          type: 'SET_PENDING_CHOICE',
+          choice: {
+            ...pc,
+            fortRemaining: fRem,
+            chosenNodes: nextChosen,
+          },
+        });
+      }
       return { finalState: rec.state, events: rec.events };
     }
+    return { finalState: rec.state, events: rec.events };
+  }
 
-    const openBridgeExists = Object.values(rec.state.bridges).some((b) => b.state === 'open');
-    if ((bRem === 0 || !openBridgeExists) && fRem === 0) {
+  if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+    if (target.skip || !target.nodeId) {
+      return { finalState: rec.state, events: rec.events };
+    }
+    if (getTotalRevUnits(rec.state.nodes[target.nodeId]) <= 0) {
+      return { finalState: rec.state, events: rec.events };
+    }
+    const removed = removeOneRevUnit(rec, target.nodeId);
+    syncNodeControlAfterChange(rec, target.nodeId);
+    const label = removed === 'militia' ? 'Rebel' : 'Army';
+    rec.log(
+      'twilight',
+      `Supply Shortage: removed 1 ${label} cube from ${rec.state.nodes[target.nodeId].name}.`
+    );
+    if (checkImmediateDefeat(rec)) {
       rec.emit({ type: 'SET_PENDING_CHOICE', choice: null });
-      runSovietImpulseInternal(rec);
-    } else {
+      return { finalState: rec.state, events: rec.events };
+    }
+    const rem = pc.cubesRemaining - 1;
+    const anyRevLeft = ALL_BUDAPEST_IDS.some((id) => getTotalRevUnits(rec.state.nodes[id]) > 0);
+    if (rem > 0 && anyRevLeft) {
       rec.emit({
         type: 'SET_PENDING_CHOICE',
         choice: {
           ...pc,
-          bridgesRemaining: openBridgeExists ? bRem : 0,
-          fortRemaining: fRem,
+          prompt: `Supply Shortage: Click a Budapest stronghold to remove ${rem} Revolutionary cube${rem === 1 ? '' : 's'}.`,
+          cubesRemaining: rem,
         },
       });
+    } else {
+      rec.emit({ type: 'SET_PENDING_CHOICE', choice: null });
+      finishNightAndAdvanceDayInternal(rec);
     }
     return { finalState: rec.state, events: rec.events };
   }
@@ -1547,7 +1556,7 @@ export function getOpsActionCost(
       return 1;
     case 'move':
       return 1;
-    case 'barricade':
+    case 'fortify':
       return 1;
     case 'sabotage':
       return 1;
@@ -1588,7 +1597,7 @@ export function planExecuteOpsAction(
   cmd:
     | { type: 'mobilize'; nodeId?: BudapestNodeId; trackId?: HungaryTrackId }
     | { type: 'move'; fromNode: BudapestNodeId; toNode: BudapestNodeId }
-    | { type: 'barricade'; bridgeId?: BridgeId; nodeId?: BudapestNodeId }
+    | { type: 'fortify'; nodeId: BudapestNodeId }
     | { type: 'assault'; nodeId: BudapestNodeId }
     | { type: 'reform' }
     | { type: 'sabotage'; trackId: HungaryTrackId }
@@ -1648,12 +1657,12 @@ export function planExecuteOpsAction(
       const to = rec.state.nodes[cmd.toNode];
       const destCap = Math.max(0, MAX_REV_UNITS_PER_NODE - getTotalRevUnits(to));
       if (!from.pinned && destCap > 0) {
-        const allowBarricaded = faction === 'Street Fighters';
         const neighbors = getAdjacentBudapestNodes(cmd.fromNode, rec.state, {
-          allowBarricadedBridge: allowBarricaded,
+          respectDanubeSever: true,
         });
         if (neighbors.includes(cmd.toNode) && getTotalRevUnits(from) > 0) {
-          const maxMove = Math.min(2, destCap);
+          const moveLimit = faction === 'Street Fighters' ? 3 : 2;
+          const maxMove = Math.min(moveLimit, destCap);
           let leftToMove = maxMove;
           const prefOrder: RevUnitType[] = faction === 'Army' ? ['army', 'militia'] : ['militia', 'army'];
           for (const ut of prefOrder) {
@@ -1679,21 +1688,12 @@ export function planExecuteOpsAction(
       break;
     }
 
-    case 'barricade': {
-      if (cmd.bridgeId) {
-        const br = rec.state.bridges[cmd.bridgeId];
-        if (br.state === 'open') {
-          rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: cmd.bridgeId, state: 'barricaded' });
-          rec.log('player', `Barricaded ${br.name}.`);
-          executed = true;
-        }
-      } else if (cmd.nodeId) {
-        const n = rec.state.nodes[cmd.nodeId];
-        if (n.control === 'revolutionary' && n.fortification < 3) {
-          rec.emit({ type: 'CHANGE_FORTIFICATION', nodeId: cmd.nodeId, delta: 1 });
-          rec.log('player', `Built barricade fortification (+1) at ${n.name}.`);
-          executed = true;
-        }
+    case 'fortify': {
+      const n = rec.state.nodes[cmd.nodeId];
+      if (n.control === 'revolutionary' && n.fortification < 3) {
+        rec.emit({ type: 'CHANGE_FORTIFICATION', nodeId: cmd.nodeId, delta: 1 });
+        rec.log('player', `Fortified ${n.name} (+1).`);
+        executed = true;
       }
       break;
     }
@@ -1703,7 +1703,7 @@ export function planExecuteOpsAction(
       const hasEnemy = getTotalEnemyUnits(n) > 0;
       const canReach =
         (getTotalRevUnits(n) > 0 && !n.pinned) ||
-        findStrongestFriendlyNeighbor(rec.state, cmd.nodeId, false) !== null;
+        findStrongestFriendlyNeighbor(rec.state, cmd.nodeId) !== null;
       if (hasEnemy && canReach) {
         const bonus =
           faction === 'Street Fighters' && (cmd.nodeId === 'corvin_kilian' || cmd.nodeId === 'szena_square')
@@ -2026,21 +2026,12 @@ function resolveSovietCard(rec: EventRecorder, cardId: string) {
       break;
     }
     case 'W04': {
-      // Bridgehead Push: open_bridge -> barricaded_bridge
-      const bridgeOrder: BridgeId[] = ['margaret_bridge', 'chain_bridge', 'southern_bridges'];
-      const openBr = bridgeOrder.find((id) => rec.state.bridges[id].state === 'open');
-      const barBr = bridgeOrder.find((id) => rec.state.bridges[id].state === 'barricaded');
-      if (barBr && !openBr) {
-        rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: barBr, state: 'open' });
-        rec.log('soviet', `Bridgehead Push demolished barricades on ${rec.state.bridges[barBr].name}.`);
-      } else if (openBr) {
-        rec.emit({ type: 'SET_BRIDGE_STATE', bridgeId: openBr, state: 'soviet' });
-        const targetEnd = rec.state.bridges[openBr].connects[0];
-        rec.emit({ type: 'ADD_UNITS', nodeId: targetEnd, unitType: 'soviet', count: 1 });
-        rec.log('soviet', `Bridgehead Push seized ${rec.state.bridges[openBr].name} and crossed to ${rec.state.nodes[targetEnd].name}!`);
-      } else {
-        rec.log('soviet', 'Bridgehead Push stalled along the Danube.');
-      }
+      // Bridgehead Push: target first Revolutionary-controlled Buda stronghold -> fallback Parliament
+      const budaOrder: BudapestNodeId[] = ['szena_square', 'buda_castle', 'moricz_zsigmond'];
+      const target: BudapestNodeId =
+        budaOrder.find((id) => rec.state.nodes[id].control === 'revolutionary') ?? 'parliament';
+      rec.emit({ type: 'ADD_UNITS', nodeId: target, unitType: 'soviet', count: 1 });
+      resolveEnemyAttackOnNode(rec, target, card.strength, 'soviet', false);
       break;
     }
     case 'W05': {
@@ -2118,47 +2109,7 @@ function runSovietImpulseInternal(rec: EventRecorder) {
 /*                       5. TWILIGHT & NIGHT RESOLUTION                       */
 /* -------------------------------------------------------------------------- */
 
-function runTwilightAndNightInternal(rec: EventRecorder) {
-  rec.emit({ type: 'SET_STEP', step: 'TWILIGHT_ATTRITION' });
-
-  // 1. Bridge Isolation Check (1 Supply per 2 isolated strongholds)
-  const { isolated } = computeSupplyConnectivity(rec.state);
-  if (isolated.length > 0) {
-    const supplyNeeded = Math.ceil(isolated.length / 2);
-    if (rec.state.supply >= supplyNeeded) {
-      rec.emit({ type: 'CHANGE_SUPPLY', delta: -supplyNeeded });
-      rec.log(
-        'twilight',
-        `Bridge Isolation: ${isolated.map((id) => rec.state.nodes[id].name).join(', ')} cut off (-${supplyNeeded} Supply).`
-      );
-    } else {
-      if (rec.state.supply > 0) {
-        rec.emit({ type: 'CHANGE_SUPPLY', delta: -rec.state.supply });
-      }
-      const target = isolated[0];
-      removeOneRevUnit(rec, target);
-      syncNodeControlAfterChange(rec, target);
-      rec.log('twilight', `Bridge Isolation attrition: ${rec.state.nodes[target].name} lost 1 unit due to insufficient Supply.`);
-    }
-  }
-
-  // 2. Radio Building Check
-  if (rec.state.nodes.radio_building.control === 'revolutionary' && !rec.state.flags.radioJammedToday) {
-    rec.emit({ type: 'CHANGE_LEGACY', delta: 1 });
-    let msg = 'Free Radio Kossuth broadcasts to the world (+1 Legacy).';
-    if (rec.state.phase === 2 && !rec.state.flags.suezCrisisActive && rec.state.sovietDeck.length > 1) {
-      const burnedId = rec.state.sovietDeck[rec.state.sovietDeck.length - 1];
-      // Don't burn W06 if it sits at bottom; burn top-next or non-W06
-      const candidate = rec.state.sovietDeck.find((id) => id !== 'W06');
-      if (candidate) {
-        rec.emit({ type: 'DRAW_SOVIET_CARD', cardId: candidate });
-        rec.emit({ type: 'DISCARD_SOVIET_CARD', cardId: candidate });
-        msg = `Radio broadcast slows Soviet coordination (+1 Legacy; discarded ${SOVIET_CARDS_BY_ID[candidate]?.name ?? burnedId}).`;
-      }
-    }
-    rec.log('twilight', msg);
-  }
-
+function finishNightAndAdvanceDayInternal(rec: EventRecorder) {
   rec.emit({ type: 'SET_STEP', step: 'NIGHT_CHECK' });
   if (checkImmediateDefeat(rec)) return;
 
@@ -2192,4 +2143,62 @@ function runTwilightAndNightInternal(rec: EventRecorder) {
   for (const ev of nextDawn.events) {
     rec.emit(ev);
   }
+}
+
+function runTwilightAndNightInternal(rec: EventRecorder) {
+  rec.emit({ type: 'SET_STEP', step: 'TWILIGHT_ATTRITION' });
+
+  // 1. Radio Building Check (no Bridge Isolation Check in v3.0)
+  if (rec.state.nodes.radio_building.control === 'revolutionary' && !rec.state.flags.radioJammedToday) {
+    rec.emit({ type: 'CHANGE_LEGACY', delta: 1 });
+    let msg = 'Free Radio Kossuth broadcasts to the world (+1 Legacy).';
+    if (rec.state.phase === 2 && !rec.state.flags.suezCrisisActive && rec.state.sovietDeck.length > 1) {
+      const burnedId = rec.state.sovietDeck[rec.state.sovietDeck.length - 1];
+      // Don't burn W06 if it sits at bottom; burn top-next or non-W06
+      const candidate = rec.state.sovietDeck.find((id) => id !== 'W06');
+      if (candidate) {
+        rec.emit({ type: 'DRAW_SOVIET_CARD', cardId: candidate });
+        rec.emit({ type: 'DISCARD_SOVIET_CARD', cardId: candidate });
+        msg = `Radio broadcast slows Soviet coordination (+1 Legacy; discarded ${SOVIET_CARDS_BY_ID[candidate]?.name ?? burnedId}).`;
+      }
+    }
+    rec.log('twilight', msg);
+  }
+
+  // 2. Encirclement Upkeep (Phase 2 only)
+  if (rec.state.phase === 2) {
+    const upkeep = CONFIG_DATA.rules_flags.phase2_twilight_supply_upkeep ?? 2;
+    const paid = Math.min(rec.state.supply, upkeep);
+    const shortfall = upkeep - paid;
+    if (paid > 0) {
+      rec.emit({ type: 'CHANGE_SUPPLY', delta: -paid });
+    }
+    if (shortfall === 0) {
+      rec.log('twilight', `Encirclement Upkeep: -${paid} Supply.`);
+    } else {
+      const totalRev = ALL_BUDAPEST_IDS.reduce(
+        (sum, id) => sum + getTotalRevUnits(rec.state.nodes[id]),
+        0
+      );
+      const toRemove = Math.min(shortfall, totalRev);
+      rec.log(
+        'twilight',
+        `Encirclement Upkeep: -${paid} Supply. Supply Shortage: remove ${shortfall} Revolutionary cube${shortfall === 1 ? '' : 's'}.`
+      );
+      if (toRemove > 0) {
+        rec.emit({
+          type: 'SET_PENDING_CHOICE',
+          choice: {
+            kind: 'TWILIGHT_SUPPLY_SHORTAGE',
+            cardId: 'TWILIGHT_UPKEEP',
+            prompt: `Supply Shortage: Click a Budapest stronghold to remove ${toRemove} Revolutionary cube${toRemove === 1 ? '' : 's'}.`,
+            cubesRemaining: toRemove,
+          },
+        });
+        return;
+      }
+    }
+  }
+
+  finishNightAndAdvanceDayInternal(rec);
 }

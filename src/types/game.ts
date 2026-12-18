@@ -8,8 +8,6 @@ export type BudapestNodeId =
   | 'buda_castle'
   | 'moricz_zsigmond';
 
-export type BridgeId = 'margaret_bridge' | 'chain_bridge' | 'southern_bridges';
-
 export type HungaryTrackId =
   | 'northeast_track'
   | 'east_track'
@@ -24,7 +22,6 @@ export type UnitType = 'militia' | 'army' | 'avh' | 'soviet';
 export type RevUnitType = 'militia' | 'army';
 export type EnemyUnitType = 'avh' | 'soviet';
 
-export type BridgeState = 'open' | 'barricaded' | 'soviet';
 export type ControlState = 'revolutionary' | 'avh' | 'soviet' | 'neutral';
 
 export type DailyStep =
@@ -97,13 +94,6 @@ export interface BudapestNodeState {
   supplySource: boolean;
 }
 
-export interface BridgeNodeState {
-  id: BridgeId;
-  name: string;
-  connects: [BudapestNodeId, ...BudapestNodeId[]];
-  state: BridgeState;
-}
-
 export interface HungaryTrackState {
   id: HungaryTrackId;
   name: string;
@@ -121,7 +111,7 @@ export interface HungaryTrackState {
 export type OpsActionType =
   | 'mobilize'
   | 'move'
-  | 'barricade'
+  | 'fortify'
   | 'assault'
   | 'reform'
   | 'sabotage';
@@ -152,16 +142,22 @@ export type PendingChoice =
       validNodes: BudapestNodeId[];
     }
   | {
-      kind: 'R09_FREE_BARRICADE';
+      kind: 'R09_FREE_FORTIFY';
       cardId: string;
       prompt: string;
     }
   | {
-      kind: 'R16_BARRICADE_DANUBE';
+      kind: 'R16_FORTIFY_STRONGHOLDS';
       cardId: string;
       prompt: string;
-      bridgesRemaining: number;
       fortRemaining: number;
+      chosenNodes: BudapestNodeId[];
+    }
+  | {
+      kind: 'TWILIGHT_SUPPLY_SHORTAGE';
+      cardId: string;
+      prompt: string;
+      cubesRemaining: number;
     };
 
 export interface StagedCardInfo {
@@ -213,7 +209,6 @@ export interface GameState {
   supply: number; // usable for emergency combat boost or clearing friction
 
   nodes: Record<BudapestNodeId, BudapestNodeState>;
-  bridges: Record<BridgeId, BridgeNodeState>;
   tracks: Record<HungaryTrackId, HungaryTrackState>;
 
   revDeck: string[];
@@ -273,7 +268,6 @@ export type TabletopEvent =
   | { type: 'SET_CONTROL'; nodeId: BudapestNodeId; control: ControlState }
   | { type: 'CHANGE_FORTIFICATION'; nodeId: BudapestNodeId; delta: number }
   | { type: 'SET_NODE_PINNED'; nodeId: BudapestNodeId; pinned: boolean }
-  | { type: 'SET_BRIDGE_STATE'; bridgeId: BridgeId; state: BridgeState }
   | { type: 'ADVANCE_TRACK'; trackId: HungaryTrackId; delta: number }
   | { type: 'RETREAT_TRACK'; trackId: HungaryTrackId; delta: number }
   | { type: 'SET_TRACK_HUB_CONTROL'; trackId: HungaryTrackId; controlled: boolean }

@@ -40,7 +40,7 @@ const REV_POOLS: Array<{ key: RevUnitType; label: string; powerText: string }> =
 
 const CARD_TAG_BONUSES = [
   { tag: 'Students', bonus: '1-Op Reform', color: FACTION_STYLE.Students.color },
-  { tag: 'Fighters', bonus: '1-Op/+2 Corvin·Széna', color: FACTION_STYLE['Street Fighters'].color },
+  { tag: 'Fighters', bonus: 'Move ≤3 / 1-Op Corvin·Széna', color: FACTION_STYLE['Street Fighters'].color },
   { tag: 'Workers', bonus: '2× Csepel / +1 Sup Hub', color: FACTION_STYLE.Workers.color },
   { tag: 'Army', bonus: '+1 Combat / Army Cube', color: FACTION_STYLE.Army.color },
 ];
@@ -52,8 +52,8 @@ const OPS_BUTTONS: Array<{
   icon: typeof UserPlus;
 }> = [
   { type: 'mobilize', label: 'Mobilize', hint: '+1 Unit / Clear Hub', icon: UserPlus },
-  { type: 'move', label: 'Move', hint: 'Move ≤2 Units', icon: MoveRight },
-  { type: 'barricade', label: 'Barricade', hint: 'Bridge or +1 Fort', icon: Shield },
+  { type: 'move', label: 'Move', hint: 'Move ≤2 (3 Fighters)', icon: MoveRight },
+  { type: 'fortify', label: 'Fortify', hint: '+1 Fort (max 3)', icon: Shield },
   { type: 'assault', label: 'Assault', hint: 'Attack Enemy', icon: Swords },
   { type: 'reform', label: 'Reform', hint: '+2 Legacy, +1 Alarm', icon: Landmark },
   { type: 'sabotage', label: 'Sabotage', hint: 'Push Track -1', icon: TrainFront },
@@ -206,17 +206,21 @@ export function CommandSidebar({
         <div className="wargame-subpanel rounded-sm p-2.5 flex-1 flex flex-col justify-between border-[#9a3534]">
           <div className="space-y-1.5">
             <div className="font-ui-display text-xs font-bold tracking-wider uppercase text-[#9a3534]">
-              Event Target Required
+              {state.pendingChoice.kind === 'TWILIGHT_SUPPLY_SHORTAGE'
+                ? 'Supply Shortage — Remove Cubes'
+                : 'Event Target Required'}
             </div>
             <p className="text-xs leading-snug text-[#22211e]">{state.pendingChoice.prompt}</p>
           </div>
-          <button
-            type="button"
-            onClick={onSkipPendingChoice}
-            className="wargame-btn wargame-btn-ivory px-3 py-1.5 rounded-sm font-ui-display text-[11px] font-bold uppercase tracking-wider"
-          >
-            Done / Skip Remaining
-          </button>
+          {state.pendingChoice.kind !== 'TWILIGHT_SUPPLY_SHORTAGE' && (
+            <button
+              type="button"
+              onClick={onSkipPendingChoice}
+              className="wargame-btn wargame-btn-ivory px-3 py-1.5 rounded-sm font-ui-display text-[11px] font-bold uppercase tracking-wider"
+            >
+              Done / Skip Remaining
+            </button>
+          )}
         </div>
       ) : state.opsSession ? (
         <div className="wargame-subpanel rounded-sm p-2 flex-1 flex flex-col justify-between gap-1.5">

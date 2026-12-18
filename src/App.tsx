@@ -37,7 +37,6 @@ import {
 import { AnchorRegistryProvider } from './hooks/useAnchorRegistry';
 import { useChoreographer } from './hooks/useChoreographer';
 import {
-  BridgeId,
   BudapestNodeId,
   GameState,
   HungaryTrackId,
@@ -128,39 +127,43 @@ function TabletopApp() {
   }, []);
 
   // Compute targetable board elements for tactical highlighting
-  const { targetableNodes, targetableBridges, targetableTracks } = useMemo(() => {
+  const { targetableNodes, targetableTracks } = useMemo(() => {
     const nodes = new Set<BudapestNodeId>();
-    const bridges = new Set<BridgeId>();
     const tracks = new Set<HungaryTrackId>();
 
-    if (isAnimating) return { targetableNodes: nodes, targetableBridges: bridges, targetableTracks: tracks };
+    if (isAnimating) return { targetableNodes: nodes, targetableTracks: tracks };
 
     const st = visualState;
     if (st.pendingChoice) {
       const pc = st.pendingChoice;
       if (pc.kind === 'R06_MOLOTOV') {
         pc.validNodes.forEach((n) => nodes.add(n));
-      } else if (pc.kind === 'R09_FREE_BARRICADE') {
-        (Object.keys(st.bridges) as BridgeId[]).forEach((b) => {
-          if (st.bridges[b].state === 'open') bridges.add(b);
-        });
+      } else if (pc.kind === 'R09_FREE_FORTIFY') {
         (Object.keys(st.nodes) as BudapestNodeId[]).forEach((n) => {
           if (st.nodes[n].control === 'revolutionary' && st.nodes[n].fortification < 3) {
             nodes.add(n);
           }
         });
-      } else if (pc.kind === 'R16_BARRICADE_DANUBE') {
-        if (pc.bridgesRemaining > 0) {
-          (Object.keys(st.bridges) as BridgeId[]).forEach((b) => {
-            if (st.bridges[b].state === 'open') bridges.add(b);
+      } else if (pc.kind === 'R16_FORTIFY_STRONGHOLDS') {
+        if (pc.fortRemaining > 0) {
+          (Object.keys(st.nodes) as BudapestNodeId[]).forEach((n) => {
+            if (
+              !pc.chosenNodes.includes(n) &&
+              st.nodes[n].control === 'revolutionary' &&
+              st.nodes[n].fortification < 3
+            ) {
+              nodes.add(n);
+            }
           });
         }
-        if (pc.fortRemaining > 0) {
-          if (st.nodes.szena_square.fortification < 3) nodes.add('szena_square');
-          if (st.nodes.corvin_kilian.fortification < 3) nodes.add('corvin_kilian');
-        }
+      } else if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+        (Object.keys(st.nodes) as BudapestNodeId[]).forEach((n) => {
+          if (getTotalRevUnits(st.nodes[n]) > 0) {
+            nodes.add(n);
+          }
+        });
       }
-      return { targetableNodes: nodes, targetableBridges: bridges, targetableTracks: tracks };
+      return { targetableNodes: nodes, targetableTracks: tracks };
     }
 
     if (st.opsSession?.selectedAction) {
@@ -183,18 +186,14 @@ function TabletopApp() {
             if (!st.nodes[n].pinned && getTotalRevUnits(st.nodes[n]) > 0) nodes.add(n);
           });
         } else {
-          const allowBar = st.opsSession.faction === 'Street Fighters';
           const adj = getAdjacentBudapestNodes(st.opsSession.moveFromNode, st, {
-            allowBarricadedBridge: allowBar,
+            respectDanubeSever: true,
           });
           adj.forEach((n) => {
             if (getTotalRevUnits(st.nodes[n]) < MAX_REV_UNITS_PER_NODE) nodes.add(n);
           });
         }
-      } else if (act === 'barricade') {
-        (Object.keys(st.bridges) as BridgeId[]).forEach((b) => {
-          if (st.bridges[b].state === 'open') bridges.add(b);
-        });
+      } else if (act === 'fortify') {
         (Object.keys(st.nodes) as BudapestNodeId[]).forEach((n) => {
           if (st.nodes[n].control === 'revolutionary' && st.nodes[n].fortification < 3) {
             nodes.add(n);
@@ -206,7 +205,7 @@ function TabletopApp() {
             const cost = getOpsActionCost(st, 'assault', n);
             if (opsLeft >= cost) {
               const hasLocal = getTotalRevUnits(st.nodes[n]) > 0 && !st.nodes[n].pinned;
-              const adjRev = getAdjacentBudapestNodes(n, st, { allowBarricadedBridge: false }).some(
+              const adjRev = getAdjacentBudapestNodes(n, st).some(
                 (nb) =>
                   st.nodes[nb].control === 'revolutionary' &&
                   !st.nodes[nb].pinned &&
@@ -223,7 +222,7 @@ function TabletopApp() {
       }
     }
 
-    return { targetableNodes: nodes, targetableBridges: bridges, targetableTracks: tracks };
+    return { targetableNodes: nodes, targetableTracks: tracks };
   }, [isAnimating, visualState]);
 
   const handleClickNode = (nodeId: BudapestNodeId) => {
@@ -264,22 +263,10 @@ function TabletopApp() {
 
     if (session.selectedAction === 'mobilize') {
       runPlan((cur) => planExecuteOpsAction(cur, { type: 'mobilize', nodeId }));
-    } else if (session.selectedAction === 'barricade') {
-      runPlan((cur) => planExecuteOpsAction(cur, { type: 'barricade', nodeId }));
+    } else if (session.selectedAction === 'fortify') {
+      runPlan((cur) => planExecuteOpsAction(cur, { type: 'fortify', nodeId }));
     } else if (session.selectedAction === 'assault') {
       runPlan((cur) => planExecuteOpsAction(cur, { type: 'assault', nodeId }));
-    }
-  };
-
-  const handleClickBridge = (bridgeId: BridgeId) => {
-    if (isAnimating) return;
-    const st = logicalStateRef.current;
-    if (st.pendingChoice) {
-      runPlan((cur) => planResolvePendingChoice(cur, { bridgeId }));
-      return;
-    }
-    if (st.opsSession?.selectedAction === 'barricade') {
-      runPlan((cur) => planExecuteOpsAction(cur, { type: 'barricade', bridgeId }));
     }
   };
 
@@ -322,20 +309,6 @@ function TabletopApp() {
         }
         return opsRes;
       });
-    } else if (zone.startsWith('bridge:')) {
-      const bridgeId = zone.slice(7) as BridgeId;
-      runPlan((cur) => {
-        const opsRes = planPlayCardForOps(cur, cardId);
-        if (opsRes.finalState.gameOver || !opsRes.finalState.opsSession) return opsRes;
-        const execRes = planExecuteOpsAction(opsRes.finalState, { type: 'barricade', bridgeId });
-        if (execRes.events.length > 0) {
-          return {
-            finalState: execRes.finalState,
-            events: [...opsRes.events, ...execRes.events],
-          };
-        }
-        return opsRes;
-      });
     }
   };
 
@@ -363,12 +336,10 @@ function TabletopApp() {
           <UnifiedMapBoard
             state={visualState}
             targetableNodes={targetableNodes}
-            targetableBridges={targetableBridges}
             targetableTracks={targetableTracks}
             selectedFromNode={visualState.opsSession?.moveFromNode ?? null}
             isDraggingCard={Boolean(draggingCardId)}
             onClickNode={handleClickNode}
-            onClickBridge={handleClickBridge}
             onClickTrack={handleClickTrack}
             onClearPin={(nodeId) => runPlan((cur) => planClearPinnedWithSupply(cur, nodeId))}
           />

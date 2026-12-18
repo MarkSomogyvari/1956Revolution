@@ -14,8 +14,8 @@ import {
 } from '../gameEngine';
 import {
   MAX_REV_UNITS_PER_NODE,
-  computeSupplyConnectivity,
   countFactionUnitsOnBoard,
+  getAdjacentBudapestNodes,
   getTotalRevUnits,
 } from '../boardHelpers';
 import { GameState, TabletopEvent } from '../../types/game';
@@ -32,6 +32,7 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
       expect(countFactionUnitsOnBoard(st, 'militia')).toBe(8);
       expect(countFactionUnitsOnBoard(st, 'army')).toBe(0);
       expect([7, 8, 9]).toContain(st.flags.hiddenWhirlwindThreshold);
+      expect('bridges' in st).toBe(false);
       expect(st.kremlinAlarm).toBe(1);
       expect(st.phase).toBe(1);
     }
@@ -77,45 +78,95 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     expect(state.opsSession?.isReserve).toBe(true);
   });
 
-  it('computes Bridge Isolation BFS accurately when bridges are barricaded or West Track is cut', () => {
-    const base = createInitialState(42);
-    // All bridges open, Csepel held, Győr open -> all revolutionary nodes supplied
-    const openRes = computeSupplyConnectivity(base);
-    expect(openRes.isolated).toEqual([]);
+  it('supports direct Danube adjacency, R20 cross-Danube severing, Street Fighters 3-cube move, and no Twilight isolation loss', () => {
+    const base = planResolveHeadline(planDawnAndHeadline(createInitialState(42)).finalState).finalState;
 
-    // Barricade all 3 bridges and cut West Track -> Buda nodes become isolated from Csepel
-    const severed = {
+    // 1. Direct Danube node-to-node adjacency
+    expect(getAdjacentBudapestNodes('szena_square', base)).toEqual(
+      expect.arrayContaining(['parliament', 'buda_castle'])
+    );
+    expect(getAdjacentBudapestNodes('buda_castle', base)).toEqual(
+      expect.arrayContaining(['szena_square', 'radio_building', 'moricz_zsigmond'])
+    );
+    expect(getAdjacentBudapestNodes('moricz_zsigmond', base)).toEqual(
+      expect.arrayContaining(['buda_castle', 'corvin_kilian', 'csepel_island'])
+    );
+
+    // 2. R20 Severed Communications blocks cross-Danube movement while permitting same-side movement
+    const severed: GameState = {
       ...base,
-      bridges: {
-        ...base.bridges,
-        margaret_bridge: { ...base.bridges.margaret_bridge, state: 'barricaded' as const },
-        chain_bridge: { ...base.bridges.chain_bridge, state: 'barricaded' as const },
-        southern_bridges: { ...base.bridges.southern_bridges, state: 'barricaded' as const },
+      flags: { ...base.flags, budaPestSeveredToday: true },
+    };
+    const fromSzenaSevered = getAdjacentBudapestNodes('szena_square', severed, { respectDanubeSever: true });
+    expect(fromSzenaSevered).toEqual(['buda_castle']);
+    expect(fromSzenaSevered).not.toContain('parliament');
+
+    const fightersOps = planPlayCardForOps(
+      {
+        ...base,
+        revHand: ['R03'], // Street Fighters 3 Ops
+        nodes: {
+          ...base.nodes,
+          buda_castle: {
+            ...base.nodes.buda_castle,
+            units: { ...base.nodes.buda_castle.units, militia: 3 },
+          },
+          szena_square: {
+            ...base.nodes.szena_square,
+            units: { ...base.nodes.szena_square.units, militia: 0 },
+          },
+        },
+      },
+      'R03'
+    ).finalState;
+    const move3 = planExecuteOpsAction(fightersOps, {
+      type: 'move',
+      fromNode: 'buda_castle',
+      toNode: 'szena_square',
+    });
+    assertReplayInvariant(fightersOps, move3.events, move3.finalState);
+    expect(move3.finalState.nodes.szena_square.units.militia).toBe(3);
+
+    // 3. Fortify (1 Op) and R16 multi-stronghold fortification
+    const fortifyRes = planExecuteOpsAction(move3.finalState, { type: 'fortify', nodeId: 'parliament' });
+    assertReplayInvariant(move3.finalState, fortifyRes.events, fortifyRes.finalState);
+    expect(fortifyRes.finalState.nodes.parliament.fortification).toBe(1);
+
+    const r16Play = planPlayCardForEvent(
+      { ...base, day: 8, revHand: ['R16'] },
+      'R16'
+    );
+    expect(r16Play.finalState.pendingChoice?.kind).toBe('R16_FORTIFY_STRONGHOLDS');
+    const r16Step1 = planResolvePendingChoice(r16Play.finalState, { nodeId: 'parliament' });
+    expect(r16Step1.finalState.nodes.parliament.fortification).toBe(1);
+    const r16Step2 = planResolvePendingChoice(r16Step1.finalState, { nodeId: 'szena_square' });
+    assertReplayInvariant(r16Step1.finalState, r16Step2.events, r16Step2.finalState);
+    expect(r16Step2.finalState.nodes.szena_square.fortification).toBe(1);
+    expect(r16Step2.finalState.pendingChoice).toBeNull();
+
+    // 4. Twilight has no Bridge Isolation Supply loss (only Radio Building check)
+    const beforeTwilightSupply = base.supply;
+    const twilightState: GameState = {
+      ...base,
+      day: 1,
+      impulse: 3,
+      maxImpulses: 3,
+      revHand: ['R05'],
+      sovietDeck: ['S04'],
+      nodes: {
+        ...base.nodes,
+        csepel_island: { ...base.nodes.csepel_island, control: 'soviet', units: { ...base.nodes.csepel_island.units, militia: 0, soviet: 1 } },
       },
       tracks: {
         ...base.tracks,
         west_track: { ...base.tracks.west_track, avhBlockade: true },
       },
     };
-    const sevRes = computeSupplyConnectivity(severed);
-    expect(sevRes.isolated).toContain('buda_castle');
-    expect(sevRes.isolated).toContain('szena_square');
-    expect(sevRes.isolated).toContain('moricz_zsigmond');
-    expect(sevRes.isolated).not.toContain('csepel_island');
-    expect(sevRes.isolated).toContain('parliament');
-
-    // Once Corvin/Kilian and Radio Building are liberated, Parliament connects to Csepel Island
-    const pestConnected = {
-      ...severed,
-      nodes: {
-        ...severed.nodes,
-        corvin_kilian: { ...severed.nodes.corvin_kilian, control: 'revolutionary' as const },
-        radio_building: { ...severed.nodes.radio_building, control: 'revolutionary' as const },
-      },
-    };
-    const pestRes = computeSupplyConnectivity(pestConnected);
-    expect(pestRes.isolated).not.toContain('parliament');
-    expect(pestRes.isolated).toContain('szena_square');
+    const endDayOps = planPlayCardForOps(twilightState, 'R05').finalState;
+    const passTurn = planEndOpsSessionEarly(endDayOps);
+    assertReplayInvariant(endDayOps, passTurn.events, passTurn.finalState);
+    expect(passTurn.finalState.day).toBe(2);
+    expect(passTurn.finalState.supply).toBe(beforeTwilightSupply);
   });
 
   it('handles all Revolutionary cards as Events without breaking replay invariant', () => {
@@ -163,16 +214,34 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
 
     while (!state.gameOver && safetySteps < 200) {
       safetySteps++;
-      if (state.step === 'HEADLINE') {
+      if (state.pendingChoice) {
+        const pc = state.pendingChoice;
+        if (pc.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+          const order = [
+            'moricz_zsigmond',
+            'koztarsasag_sq',
+            'buda_castle',
+            'corvin_kilian',
+            'szena_square',
+            'csepel_island',
+            'radio_building',
+            'parliament',
+          ] as const;
+          const pick = order.find((id) => getTotalRevUnits(state.nodes[id]) > 0);
+          const res = planResolvePendingChoice(state, { nodeId: pick });
+          assertReplayInvariant(state, res.events, res.finalState);
+          state = res.finalState;
+        } else {
+          const res = planResolvePendingChoice(state, { skip: true });
+          assertReplayInvariant(state, res.events, res.finalState);
+          state = res.finalState;
+        }
+      } else if (state.step === 'HEADLINE') {
         const res = planResolveHeadline(state);
         assertReplayInvariant(state, res.events, res.finalState);
         state = res.finalState;
       } else if (state.step === 'ACTION_IMPULSES') {
-        if (state.pendingChoice) {
-          const res = planResolvePendingChoice(state, { skip: true });
-          assertReplayInvariant(state, res.events, res.finalState);
-          state = res.finalState;
-        } else if (state.opsSession) {
+        if (state.opsSession) {
           const res = planExecuteOpsAction(state, { type: 'mobilize', nodeId: 'parliament' });
           if (res.events.length > 0) {
             assertReplayInvariant(state, res.events, res.finalState);
@@ -245,7 +314,7 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     expect(flipped.nodes.parliament.fortification).toBe(0);
 
     // 6. W06 is absent before Day 12, inserted at bottom on Day 12 Dawn, moved to top on Day 13 Dawn if unplayed,
-    //    and Day 13 Margaret Bridge already-Soviet fallback spawns +1 Soviet Armor at Parliament.
+    //    and Day 13 Headline spawns +1 Soviet Armor at Parliament and +1 Soviet Armor at Corvin/Kilian.
     const day9 = planPlayCardForEvent({ ...base, day: 9, revHand: ['R15'] }, 'R15');
     expect(day9.finalState.phase).toBe(2);
     expect(day9.finalState.sovietDeck).not.toContain('W06');
@@ -256,10 +325,6 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
       phase: 2,
       sovietDeck: ['W01', 'W02', 'W03', 'W04'],
       flags: { ...base.flags, phase2Triggered: true, kadarInjected: false },
-      bridges: {
-        ...base.bridges,
-        margaret_bridge: { ...base.bridges.margaret_bridge, state: 'soviet' },
-      },
     };
     const day12 = planDawnAndHeadline(day11End);
     assertReplayInvariant(day11End, day12.events, day12.finalState);
@@ -270,8 +335,116 @@ describe('1956 Game Engine & Event Replay Invariant', () => {
     const day13 = planDawnAndHeadline(day12End);
     expect(day13.finalState.sovietDeck[0]).toBe('W06');
     const beforeParlSoviet = day13.finalState.nodes.parliament.units.soviet;
+    const beforeCorvinSoviet = day13.finalState.nodes.corvin_kilian.units.soviet;
     const day13Hl = planResolveHeadline(day13.finalState);
     assertReplayInvariant(day13.finalState, day13Hl.events, day13Hl.finalState);
     expect(day13Hl.finalState.nodes.parliament.units.soviet).toBe(beforeParlSoviet + 1);
+    expect(day13Hl.finalState.nodes.corvin_kilian.units.soviet).toBe(beforeCorvinSoviet + 1);
+
+    // 7. W04 (Bridgehead Push) targets first Revolutionary Buda stronghold (Széna Sq.) and spawns +1 Soviet Armor
+    const w04State: GameState = {
+      ...day12.finalState,
+      step: 'ACTION_IMPULSES',
+      impulse: 1,
+      sovietDeck: ['W04'],
+      revHand: ['R01'],
+      opsSession: {
+        cardId: 'R01',
+        cardName: 'The 16 Points',
+        faction: 'Students',
+        opsTotal: 2,
+        opsRemaining: 1,
+        isReserve: false,
+        selectedAction: null,
+        moveFromNode: null,
+      },
+    };
+    const w04BeforeSzena = w04State.nodes.szena_square.units.soviet;
+    const w04Res = planEndOpsSessionEarly(w04State);
+    assertReplayInvariant(w04State, w04Res.events, w04Res.finalState);
+    expect(w04Res.events.some(
+        (e) => e.type === 'ADD_UNITS' && e.nodeId === 'szena_square' && e.unitType === 'soviet' && e.count === 1
+      )
+    ).toBe(true);
+    expect(w04Res.finalState.nodes.szena_square.units.soviet).toBe(w04BeforeSzena + 1);
+  });
+
+  it('enforces Phase 2 Encirclement Upkeep (-2 Supply/night or remove shortfall Revolutionary cubes)', () => {
+    const base = planResolveHeadline(planDawnAndHeadline(createInitialState(956)).finalState).finalState;
+
+    // (a) Phase 1 Twilight deducts 0 Supply
+    const p1Twilight: GameState = {
+      ...base,
+      phase: 1,
+      day: 2,
+      impulse: 3,
+      maxImpulses: 3,
+      supply: 3,
+      tracks: {
+        ...base.tracks,
+        west_track: { ...base.tracks.west_track, avhBlockade: true },
+      },
+      revHand: ['R05'],
+      sovietDeck: ['S04'],
+    };
+    const p1Ops = planPlayCardForOps(p1Twilight, 'R05').finalState;
+    const p1End = planEndOpsSessionEarly(p1Ops);
+    assertReplayInvariant(p1Ops, p1End.events, p1End.finalState);
+    expect(p1End.finalState.pendingChoice).toBeNull();
+    expect(p1End.finalState.day).toBe(3);
+    expect(p1End.finalState.supply).toBe(3);
+    expect(p1End.events.some((e) => e.type === 'LOG' && e.text.includes('Encirclement Upkeep'))).toBe(false);
+
+    // (b) Phase 2 Twilight deducts 2 Supply when supply >= 2
+    const p2RichTwilight: GameState = {
+      ...base,
+      phase: 2,
+      day: 10,
+      impulse: 4,
+      maxImpulses: 4,
+      supply: 3,
+      flags: { ...base.flags, phase2Triggered: true },
+      tracks: {
+        ...base.tracks,
+        west_track: { ...base.tracks.west_track, avhBlockade: true }, // prevent Dawn Győr +1 Supply confounding assertion
+      },
+      revHand: ['R05'],
+      sovietDeck: ['W03'],
+    };
+    const p2RichOps = planPlayCardForOps(p2RichTwilight, 'R05').finalState;
+    const p2RichEnd = planEndOpsSessionEarly(p2RichOps);
+    assertReplayInvariant(p2RichOps, p2RichEnd.events, p2RichEnd.finalState);
+    expect(p2RichEnd.finalState.pendingChoice).toBeNull();
+    expect(p2RichEnd.finalState.day).toBe(11);
+    expect(p2RichEnd.finalState.supply).toBe(1);
+    expect(p2RichEnd.events.some((e) => e.type === 'LOG' && e.text.includes('Encirclement Upkeep: -2 Supply.'))).toBe(true);
+
+    // (c) Phase 2 Twilight with 1 Supply drops Supply to 0 and requires removing 1 Revolutionary cube
+    const p2ShortTwilight: GameState = {
+      ...p2RichTwilight,
+      supply: 1,
+    };
+    const p2ShortOps = planPlayCardForOps(p2ShortTwilight, 'R05').finalState;
+    const p2ShortEnd = planEndOpsSessionEarly(p2ShortOps);
+    assertReplayInvariant(p2ShortOps, p2ShortEnd.events, p2ShortEnd.finalState);
+    expect(p2ShortEnd.finalState.supply).toBe(0);
+    expect(p2ShortEnd.finalState.day).toBe(10);
+    expect(p2ShortEnd.finalState.step).toBe('TWILIGHT_ATTRITION');
+    expect(p2ShortEnd.finalState.pendingChoice?.kind).toBe('TWILIGHT_SUPPLY_SHORTAGE');
+    if (p2ShortEnd.finalState.pendingChoice?.kind === 'TWILIGHT_SUPPLY_SHORTAGE') {
+      expect(p2ShortEnd.finalState.pendingChoice.cubesRemaining).toBe(1);
+    }
+
+    // Cannot skip mandatory shortage removal
+    const skipAttempt = planResolvePendingChoice(p2ShortEnd.finalState, { skip: true });
+    expect(skipAttempt.events.length).toBe(0);
+
+    // Choose a stronghold (e.g. Csepel Island) to lose 1 cube -> finishes Night and rolls into Day 11
+    const beforeCsepel = p2ShortEnd.finalState.nodes.csepel_island.units.militia;
+    const chosen = planResolvePendingChoice(p2ShortEnd.finalState, { nodeId: 'csepel_island' });
+    assertReplayInvariant(p2ShortEnd.finalState, chosen.events, chosen.finalState);
+    expect(chosen.finalState.nodes.csepel_island.units.militia).toBe(beforeCsepel - 1);
+    expect(chosen.finalState.pendingChoice).toBeNull();
+    expect(chosen.finalState.day).toBe(11);
   });
 });

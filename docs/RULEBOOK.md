@@ -1,7 +1,7 @@
 # 1956: THE HUNGARIAN REVOLUTION
-### Official Tabletop Rulebook & Field Manual (v2.0 — Streamlined)
+### Official Tabletop Rulebook & Field Manual (v3.0 — Streamlined)
 
-> **Players:** 1 (Solo) · **Playing Time:** 30–45 Minutes · **Scale:** 13 Days (October 23 – November 4, 1956)
+> **Players:** 1 (Solo) · **Playing Time:** 30–40 Minutes · **Scale:** 13 Days (October 23 – November 4, 1956)
 > **System:** Card-Driven Urban Siege & Asymmetric Resistance
 
 ---
@@ -22,7 +22,6 @@ On October 23, 1956, 200,000 Hungarian students, workers, and citizens marched t
 | **Revolutionary Cubes** *(Finite Pool)* | **21** | **17** Turquoise *(Revolutionary Rebels, Power 1)* and **4** Light Green *(Reformist Army, Power 2)*. **Never exceed the physical pool.** |
 | **Enemy Discs** | **24** | **12** Purple *(ÁVH Secret Police, Power 1 — includes 2 Hub Blockades)* and **12** Red *(Soviet Armor, Power 2 — includes 4 Hungary Track Columns)*. |
 | **Track Markers** | 4 | Natural wood cubes for Turn, Kremlin Alarm, Legacy, and Supply. |
-| **Bridge Status Tiles** | 3 | Double-sided tiles for *Margaret*, *Chain*, and *Southern Bridges* (**Open**, **Barricaded**, **Soviet**). |
 | **Fortification & Pin Markers** | ~12 | Cardstock Fortification chits (`max 3` per stronghold) and `PINNED` sniper markers. |
 | **Hidden Alarm Chits** *(Optional)* | 3 | Face-down chits numbered **`7`**, **`8`**, and **`9`** (for historical uncertainty). |
 | **Revolutionary Deck** | 20 | **8 Early** (`R01–R08`), **6 Mid** (`R09–R14`), and **6 Late** (`R15–R20`). |
@@ -38,19 +37,18 @@ On October 23, 1956, 200,000 Hungarian students, workers, and citizens marched t
 
 ### 2.1 Initial Board Setup
 
-Place pieces on the board before Day 1 begins (`8` Rebels on board, `9` in pool; `4` Army locked):
+Place pieces on the board before Day 1 begins (`8` Rebels on board, `9` in pool; `4` Army locked). The three Danube bridges (*Margaret*, *Chain*, and *Southern Bridges*) act as **normal tactical connection lines** between Buda and Pest.
 
 | Location | Side / Track | Initial Control | Starting Units | Special Traits |
 | :--- | :--- | :--- | :--- | :--- |
 | **Buda Castle / Bem Sq.** | Buda | Revolutionary | `2` Rebels | Starting march hub |
 | **Széna Square** | Buda | Revolutionary | `1` Rebel | Anti-Tank (`+1` vs Armor); West Lifeline entry |
-| **Móricz Zsigmond Circus** | Buda | Revolutionary | `1` Rebel | Guards southern bridges |
+| **Móricz Zsigmond Circus** | Buda | Revolutionary | `1` Rebel | Guards southern approaches |
 | **Parliament (Kossuth Sq.)** | Pest | Revolutionary | `1` Rebel | **Vital** (loss = instant defeat); needed for Reforms |
 | **Csepel Island** | Pest | Revolutionary | `2` Rebels | Supply origin; Workers tag mobilizes `2x` here |
 | **Corvin / Kilian Barracks** | Pest | Neutral | `1` Rebel | Anti-Tank (`+1` vs Armor); Maléter flips via `R04` |
 | **Radio Building** | Pest | ÁVH | `2` ÁVH | Generates `+1 Legacy` at Twilight when held |
 | **Köztársaság Sq. (Party HQ)** | Pest | ÁVH | `2` ÁVH | Urban ÁVH stronghold |
-| **Margaret, Chain & Southern Bridges** | Danube | — | **Open** | Connect Buda & Pest |
 | **Hungary Tracks (`NE`, `E`, `W`, `S`)** | Country | NE, W, S Held; E Unheld | Columns on space `0` (*Záhony*, *Szolnok*, *Austrian Border*, *Pécs*) | Győr (`W`) & Miskolc (`NE`) supply Budapest |
 
 ### 2.2 Markers & Decks Setup
@@ -73,7 +71,7 @@ Place pieces on the board before Day 1 begins (`8` Rebels on board, `9` in pool;
 ### 3.2 Soviet / ÁVH AI Cards
 - **Strength (`0–4`):** Combat modifier or pressure intensity.
 - **Minimum Alarm (`min_alarm`):** In Phase 1, `S02` and `S05` require `Kremlin Alarm >= 3`. If Alarm is `0–2`, they stand down with no attack.
-- **Target Priority:** Deterministic 2-step tiebreaker (`[primary, secondary]`).
+- **Target Priority:** Deterministic tiebreaker list.
 
 ---
 
@@ -111,16 +109,16 @@ Reveal and resolve the date's Headline:
 | **10** | Nov 1 | **Neutrality Proclaimed at the UN** | **`+1` Legacy** if *Parliament* held; Northeast Track advances `1` space. |
 | **11** | Nov 2 | **Armored Ring Tightens** | East Track advances `1` space; **`+1` Supply** (max 5) if West Track (*Győr*) is open. |
 | **12** | Nov 3 | **Parley at Tököl Airfield** | Insert `W06` into Phase 2 deck. If Soviet column is at *Tököl Airfield*, **Pál Maléter is arrested** (Army drops to Power `1`); South Track advances `1`. |
-| **13** | Nov 4 | **Operation Whirlwind Unleashed** | *Margaret Bridge* shifts 1 step toward Soviet (`Barricaded -> Open -> Soviet`; **if already Soviet**, place `+1` Soviet Armor at *Parliament*); `+1` Soviet Armor at *Corvin/Kilian*. |
+| **13** | Nov 4 | **Operation Whirlwind Unleashed** | `+1` Soviet Armor at *Parliament*; `+1` Soviet Armor at *Corvin/Kilian*. |
 
 ### 4.3 Step 3: Action Impulses
 Play **3 Impulses/day** in Phase 1, or **4 Impulses/day** in Phase 2:
 1. **Player Impulse:** Play 1 card for **Ops**, **Event**, or **Emergency Reserve** (discard for `1 Op`; non-Friction clears 1 condition or gains `+1 Supply` up to cap 5; Friction requires spending `1 Supply` to suppress its negative event). If hand is empty, Pass for `+1 Supply` (max 5).
 2. **Soviet AI Impulse:** Flip top card of active Soviet AI Deck and resolve it (Section 7.0).
 
-### 4.4 Step 4: Twilight & Attrition
-1. **Bridge Isolation Check:** Trace supply from *Csepel Island* (if held) and *Széna Square* (if held AND Győr open) through Revolutionary strongholds and **Open** bridges. Lose `ceil(isolated / 2)` **Supply**; if short, lose all remaining Supply and remove `1` Revolutionary cube from an Isolated stronghold.
-2. **Radio Building Check:** If *Radio Building* is held and not jammed: gain **`+1 Legacy`**. In Phase 2 (unless `R14` fired), discard `1` Soviet AI card from the deck (not `W06` if another card is available).
+### 4.4 Step 4: Twilight (Radio Broadcast & Encirclement Upkeep)
+- **Radio Building Check:** If *Radio Building* is held and not jammed: gain **`+1 Legacy`**. In Phase 2 (unless `R14` fired), discard `1` Soviet AI card from the deck (not `W06` if another card is available).
+- **Encirclement Upkeep *(Phase 2 only)*:** Pay **`2 Supply`** (`paid = min(Supply, 2)`). If Supply cannot cover the full `2` points, remove **`1` Revolutionary cube** (Rebel or Army) from any Budapest stronghold for each point of shortfall (handling control flips or defeat if Parliament/all strongholds fall).
 
 ### 4.5 Step 5: Night Check & Phase 2 Transition
 1. Check **Immediate Defeat** conditions (Section 8.1).
@@ -138,8 +136,8 @@ Play **3 Impulses/day** in Phase 1, or **4 Impulses/day** in Phase 2:
 | Action | Base Cost | Rules & Limits | Faction Tag Bonus |
 | :--- | :---: | :--- | :--- |
 | **Mobilize** | **1 Op** | Place **1 Rebel cube** in any Revolutionary stronghold (`max 4` cubes/node, subject to pool), OR clear an ÁVH blockade on a Hungary Regional Hub. | **Workers:** Place **2 Rebels** in *Csepel Island*, or gain `+1 Supply` (max 5) when clearing a Hub. **Army** *(if unlocked)*: Place **1 Army cube** instead of a Rebel. |
-| **Move / Reinforce** | **1 Op** | Move **up to 2 cubes** from an unpinned node to an adjacent node across an **Open** bridge (`max 4` at destination). Blocked across Danube if `R20` active. | **Street Fighters:** May cross **Barricaded** bridges. |
-| **Barricade** | **1 Op** | Flip an **Open** bridge to **Barricaded**, OR add **`+1` Fortification** (`max 3`) to a Revolutionary stronghold. | — |
+| **Move / Reinforce** | **1 Op** | Move **up to 2 cubes** from an unpinned node to an adjacent node (`max 4` at destination). Cross-Danube (`Buda <-> Pest`) movement is blocked if `R20` is active. | **Street Fighters:** Move **up to 3 cubes**. |
+| **Fortify** | **1 Op** | Add **`+1` Fortification** (`max 3`) to a Revolutionary stronghold. | — |
 | **Assault / Ambush** | **2 Ops** | Attack an enemy-occupied node (Section 6.1). Requires local unpinned cubes OR adjacent connected unpinned Revolutionary stronghold. | **Street Fighters:** Costs **1 Op** and gains **`+2` combat** in *Corvin/Kilian* or *Széna Square*. **Army** *(if unlocked)*: **`+1` combat**. |
 | **Political Reform** | **2 Ops** | Requires **Parliament** held & unpinned. Gain **`+2 Legacy`**, **Kremlin Alarm `+1`**. Limit: `1/day`, `3/campaign`. | **Students:** Costs **1 Op**. |
 | **Sabotage Railways** | **1 Op** | Push a Soviet column **back 1 space** on any Hungary track (`position > 0`). | **Workers:** Also clears an ÁVH blockade on that track. |

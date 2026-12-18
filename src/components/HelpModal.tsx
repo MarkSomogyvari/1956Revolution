@@ -82,11 +82,13 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                 clears all Fortifications there.
               </li>
               <li>
-                <strong>Twilight &amp; Night:</strong> Check Bridge Isolation (strongholds cut off from
-                both Csepel and Győr cost 1 Supply per 2 isolated nodes), score +1 Legacy if Radio
-                Building broadcasts (and discard 1 Soviet AI card in Phase 2 unless Suez Crisis fired).
-                On Nov 3 Dawn, <em>Kádár’s Counter-Government (W06)</em> enters the bottom of the Phase 2
-                deck (or top on Nov 4 Dawn if still unplayed).
+                <strong>Twilight &amp; Night:</strong> Free Radio Kossuth check: score +1 Legacy if
+                Radio Building broadcasts unjammed (and discard 1 Soviet AI card in Phase 2 unless
+                Suez Crisis fired). <strong>Encirclement Upkeep (Phase 2 only):</strong> pay{' '}
+                <strong>2 Supply</strong> at Twilight; for each point of shortfall, remove 1
+                Revolutionary cube from a Budapest stronghold. On Nov 3 Dawn,{' '}
+                <em>Kádár’s Counter-Government (W06)</em> enters the bottom of the Phase 2 deck (or
+                top on Nov 4 Dawn if still unplayed).
               </li>
             </ol>
           </section>
@@ -103,11 +105,12 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
               </div>
               <div className="rounded-sm border border-[#b0a896] bg-[#e8e2d2] p-2">
                 <strong>Move / Reinforce (1 Op):</strong> Move up to 2 units across adjacent nodes
-                and Open bridges. <em>Street Fighters</em> can cross Barricaded bridges.
+                (Danube routes connect Buda &amp; Pest directly unless R20 severed comms today).{' '}
+                <em>Street Fighters</em> move up to 3 units.
               </div>
               <div className="rounded-sm border border-[#b0a896] bg-[#e8e2d2] p-2">
-                <strong>Barricade (1 Op):</strong> Barricade an Open Danube bridge or add +1
-                Fortification (max 3) to a stronghold.
+                <strong>Fortify (1 Op):</strong> Add +1 Fortification (max 3) to any Revolutionary
+                stronghold.
               </div>
               <div className="rounded-sm border border-[#b0a896] bg-[#e8e2d2] p-2">
                 <strong>Assault (2 Ops):</strong> Attack an enemy space (1d6 + Strength +1 adj. vs 4

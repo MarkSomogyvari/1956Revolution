@@ -63,7 +63,7 @@ export function TabletopHeader({
       <div className="flex items-center gap-1.5 shrink-0">
         <div
           ref={(el) => registerAnchor('supply-tray', el)}
-          title="Revolutionary Supply & Logistics (clears snipers or absorbs bridge isolation)"
+          title="Revolutionary Supply & Logistics (max 5; -2 Supply/night in Phase 2, clears snipers or suppresses Friction)"
           className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-[#222521] border border-[#6e7365] text-[#f2ede2]"
         >
           <span className="w-2 h-2 rounded-full bg-[#c2c6b0] border border-[#f2ede2]" />
@@ -73,6 +73,11 @@ export function TabletopHeader({
           <span className="font-ui-display text-sm font-bold text-[#f2ede2]">
             {state.supply} / {CONFIG_DATA.tracks.supply.max}
           </span>
+          {state.phase === 2 && (
+            <span className="font-ui-display text-[10px] font-semibold text-[#f3b6b5] border-l border-[#6e7365] pl-1.5">
+              -2/night
+            </span>
+          )}
         </div>
 
         <button

@@ -1,12 +1,12 @@
-import { BridgeId, BridgeState, BudapestNodeId, HungaryTrackId } from '../types/game';
+import { BudapestNodeId, HungaryTrackId } from '../types/game';
 
 export interface PctPoint {
-  x: number; // 0..100 percentage of map_v2.jpeg width
-  y: number; // 0..100 percentage of map_v2.jpeg height
+  x: number; // 0..100 percentage of map_v3.jpeg width
+  y: number; // 0..100 percentage of map_v3.jpeg height
 }
 
 /**
- * Exact percentage coordinates calibrated against assets/map_v2.jpeg (2720x1530, 16:9).
+ * Exact percentage coordinates calibrated against assets/map_v3.jpeg (2720x1530, 16:9).
  */
 export function getTurnTrackCoord(day: number): PctPoint {
   const clamped = Math.max(1, Math.min(13, day));
@@ -30,58 +30,25 @@ export const MAP_V2_NODES: Record<
   csepel_island: { circle: { x: 41.6, y: 78.2 }, trayOffset: { dx: -5.0, dy: 0 } },
 };
 
-export const MAP_V2_BRIDGES: Record<
-  BridgeId,
-  {
-    center: PctPoint;
-    slots: Record<BridgeState, PctPoint>;
-  }
-> = {
-  margaret_bridge: {
-    center: { x: 26.5, y: 29.3 },
-    slots: {
-      open: { x: 24.1, y: 29.8 },
-      barricaded: { x: 26.5, y: 29.8 },
-      soviet: { x: 28.9, y: 29.8 },
-    },
-  },
-  chain_bridge: {
-    center: { x: 25.8, y: 56.9 },
-    slots: {
-      open: { x: 23.4, y: 57.5 },
-      barricaded: { x: 25.8, y: 57.5 },
-      soviet: { x: 28.1, y: 57.5 },
-    },
-  },
-  southern_bridges: {
-    center: { x: 34.2, y: 70.4 },
-    slots: {
-      open: { x: 31.6, y: 71.1 },
-      barricaded: { x: 34.2, y: 71.1 },
-      soviet: { x: 36.7, y: 71.1 },
-    },
-  },
-};
-
 export const MAP_V2_TRACKS: Record<HungaryTrackId, PctPoint[]> = {
   northeast_track: [
-    { x: 93.1, y: 32.3 }, // 0 Zahony
-    { x: 90.6, y: 36.8 }, // 1 Debrecen
-    { x: 85.4, y: 35.1 }, // 2 Miskolc
+    { x: 92.8, y: 32.3 }, // 0 Zahony
+    { x: 88.8, y: 34.8 }, // 1 Debrecen
+    { x: 84.8, y: 37.3 }, // 2 Miskolc
   ],
   east_track: [
-    { x: 90.1, y: 43.3 }, // 0 Szolnok
-    { x: 86.7, y: 47.4 }, // 1 Kecskemet
-    { x: 83.6, y: 52.8 }, // 2 Tokol Airfield
+    { x: 87.6, y: 57.1 }, // 0 Szolnok
+    { x: 84.8, y: 54.4 }, // 1 Kecskemet
+    { x: 81.9, y: 51.8 }, // 2 Tokol Airfield
   ],
   west_track: [
-    { x: 61.6, y: 46.8 }, // 0 Austrian Border
-    { x: 67.2, y: 41.7 }, // 1 Gyor
-    { x: 69.2, y: 42.1 }, // 2 Komarom
+    { x: 61.4, y: 49.0 }, // 0 Austrian Border
+    { x: 64.6, y: 48.0 }, // 1 Gyor
+    { x: 67.9, y: 46.8 }, // 2 Komarom
   ],
   south_track: [
-    { x: 70.5, y: 66.7 }, // 0 Pecs
-    { x: 71.4, y: 60.5 }, // 1 Szekesfehervar
+    { x: 70.4, y: 66.8 }, // 0 Pecs
+    { x: 71.4, y: 60.4 }, // 1 Szekesfehervar
   ],
 };
 

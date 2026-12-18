@@ -1,26 +1,39 @@
-# Antigravity Migration Guide & Patch Prompt
+# Antigravity Migration Guide & Patch Prompt (v3.0)
 
-Drop this folder into your workspace and paste the prompt below into Antigravity to apply the v2 update cleanly over your existing implementation.
+Extract this folder into your workspace (and save the v3 board image into `assets/map_v3.png` if replacing the background map), then paste the prompt below into Antigravity.
 
 ---
 
 ## Copy-Paste Prompt for Antigravity
 
-> Apply the v2 update package located in `1956_revolution_update_v2/` over our current implementation of **1956: The Hungarian Revolution**. Read `CHANGELOG_v2.md`, `docs/RULEBOOK.md`, and all three updated JSON files in `data/` before making code changes.
+> Apply the **v3.0 update package** located in `1956_revolution_update_v3/` over our current implementation of **1956: The Hungarian Revolution**. Read `CHANGELOG_v3.md`, `docs/RULEBOOK.md`, and all three updated JSON files in `data/` before making code changes.
 >
 > Perform the following exact refactors and bug fixes:
 >
-> 1. **Replace Data Files:** Replace our existing `cards.json`, `map.json`, and `game_config.json` with the v2 versions from `data/`.
-> 2. **Streamline Revolutionary Unit State (4 -> 2 types):**
->    - Refactor node unit counts, pool tracking, initial setup, move/mobilize modals, and combat strength calculations to use only two Revolutionary unit types: `militia` (pool: 17, power: 1) and `army` (pool: 4, power: 2, drops to 1 if `maleter_arrested` is true).
->    - Keep the 4-cube per-stronghold stacking cap (`militia + army <= 4`) and total finite pool (`21`).
->    - **Keep all 4 Card Faction Tags** (`Students`, `Street Fighters`, `Workers`, `Army`) on cards and preserve all their Ops action bonuses/discounts (e.g., Students 1-Op Political Reform, Street Fighters barricaded bridge crossing & 1-Op/+2 ambush in Corvin/Szena, Workers 2x Mobilize in Csepel & +1 Supply on hub clear, Army +1 combat and ability to mobilize Army cubes once `R04` is played).
->    - Update Mobilize logic: non-Army cards place `1` `militia` (or `2` `militia` in Csepel for `Workers`); `Army` cards (after `R04`) place `1` `army` (or fall back to `1` `militia` if Army is locked or pool is empty).
->    - Update all card handlers (`R01`, `R05`, `R11`), Morning Headlines (Days 1, 2, 4, 5), and the Miskolc Dawn train bonus to spawn `militia`. Keep `R04` spawning `1` `army`.
-> 3. **Fix Hidden Kremlin Alarm Chits:** Update the random/hidden Phase 2 trigger threshold pool from `[8, 9, 10]` to `[7, 8, 9]` so it never conflicts with the `Alarm == 10` before Day 9 instant-defeat condition.
-> 4. **Fix `W06 Kadar's Counter-Government` Timing:** Exclude `W06` from the Phase 2 Soviet AI deck on Days 10–11. At **Day 12 (Nov 3) Dawn**, insert `W06` at the bottom of the active Phase 2 draw pile (and if somehow still unplayed at Day 13 Dawn, place it on top so it fires on Nov 4).
-> 5. **Clear Fortifications on Stronghold Flip:** In the combat/control-flip handler, whenever a stronghold flips from Revolutionary to Soviet or AVH control, immediately set `fortifications = 0`.
-> 6. **Enforce Supply Cap (`Max 5`):** Clamp all Supply gains throughout the engine (Dawn, Headlines, Reserve, Workers hub clear, etc.) to `Math.min(5, supply + delta)` (or equivalent).
-> 7. **Day 13 Headline Fallback:** In the Day 13 (*Operation Whirlwind Unleashed*) Headline handler, if `margaret_bridge` is already `soviet`, spawn `+1` Soviet Armor at `parliament`.
-> 8. **UI & HUD Cleanup:** Update the unit legend, reserve pool counter, and node piece badges to display only `Militia (17)` and `Army (4)` (plus `AVH` and `Soviet Armor`), and display `Supply (X / 5)`. Keep the card faction badges intact.
-> 9. **Verification:** Run/update unit tests or a quick automated simulation check verifying: (a) initial board has 8 Militia + 0 Army, (b) Supply never exceeds 5, (c) flipping a fortified node clears fortifications, (d) `W06` does not appear before Day 12, and (e) hidden alarm threshold is in `{7, 8, 9}`.
+> 1. **Replace Data Files:** Replace our existing `cards.json`, `map.json`, and `game_config.json` with the v3 versions from `data/`.
+> 2. **Remove Bridge States & Twilight Bridge Isolation Completely:**
+>    - Delete all bridge state tracking (`open / barricaded / soviet`), bridge UI overlays/badges, and bridge-flipping actions.
+>    - Use the direct node-to-node `neighbors` graph in `data/map.json` (Danube crossings are now normal edges between `szena_square <-> parliament`, `buda_castle <-> radio_building`, and `moricz_zsigmond <-> corvin_kilian / csepel_island`).
+>    - Remove the Twilight **Bridge Isolation Check** and supply-tracing graph logic completely. Twilight now only runs the **Radio Building Check** (`+1 Legacy`; in Phase 2, discard 1 Soviet AI card unless `R14` is active).
+>    - Rename the **Barricade** action to **Fortify** (`1 Op`: `+1` Fortification on a Revolutionary stronghold, `max 3`).
+>    - Update **Street Fighters** Move bonus: allows moving up to **`3` cubes** (instead of `2`).
+>    - Update card & headline handlers:
+>      - `R09`: Remove 2 Soviet Armor from Budapest + 1 free **Fortify** on a Revolutionary stronghold.
+>      - `R16`: Add `+1` Fortification (`max 3`) to up to 2 different Budapest strongholds.
+>      - `R20`: Discard 1 random card; prevent Move actions where `origin.side !== destination.side` (`Buda` vs `Pest`) for the rest of the day.
+>      - `W04` (*Bridgehead Push*): Target first Revolutionary-controlled Buda stronghold (`szena_square -> buda_castle -> moricz_zsigmond`; fallback `parliament`), place `1` Soviet Armor there, and immediately resolve a Strength-3 Soviet Attack.
+>      - **Day 13 Headline**: Place `+1` Soviet Armor at `parliament` and `+1` Soviet Armor at `corvin_kilian`.
+> 3. **Streamline Revolutionary Unit State (4 -> 2 types):**
+>    - Refactor node unit counts, pool tracking, initial setup, move/mobilize modals, and combat strength calculations to use only `militia` (pool: `17`, power: `1`) and `army` (pool: `4`, power: `2`, drops to `1` if `maleter_arrested`).
+>    - Keep the 4-cube per-stronghold stacking cap (`militia + army <= 4`) and `21` total pool.
+>    - **Keep all 4 Card Faction Tags** (`Students`, `Street Fighters`, `Workers`, `Army`) and their Ops bonuses/discounts.
+>    - Update Mobilize, card handlers (`R01`, `R05`, `R11`), Morning Headlines (Days `1, 2, 4, 5`), and Miskolc Dawn train bonus to spawn `militia`. Keep `R04` spawning `1` `army`.
+> 4. **Apply Core Engine Bug Fixes:**
+>    - **Hidden Kremlin Alarm Chits:** Use `[7, 8, 9]` instead of `[8, 9, 10]`.
+>    - **`W06 Kadar's Counter-Government` Timing:** Hold `W06` out of Phase 2 deck on Days 10–11; insert at bottom of Phase 2 draw pile on **Day 12 Dawn** (move to top on Day 13 Dawn if still unplayed).
+>    - **Clear Fortifications on Flip:** Reset `fortifications = 0` whenever a stronghold flips from Revolutionary to Soviet/AVH control.
+>    - **Supply Cap (`Max 5`):** Clamp all Supply gains to `Math.min(5, supply + delta)`.
+> 5. **UI & HUD Cleanup:**
+>    - Update the unit legend and reserve counters to `Militia (17)` and `Army (4)` (plus `AVH` and `Soviet Armor`), and display `Supply (X / 5)`.
+>    - Remove any bridge status indicators/selectors from the map overlay and action modals.
+> 6. **Verification:** Run/update automated tests or a quick simulation check verifying: (a) initial board has 8 Militia + 0 Army, (b) Supply never exceeds 5, (c) flipping a fortified node clears fortifications, (d) `W06` does not appear before Day 12, (e) hidden alarm threshold is in `{7, 8, 9}`, and (f) Danube nodes are directly adjacent with no bridge state checks or Twilight isolation attrition.

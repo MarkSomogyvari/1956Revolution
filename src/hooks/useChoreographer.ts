@@ -177,22 +177,6 @@ export function useChoreographer(initialState: GameState) {
             break;
           }
 
-          case 'SET_BRIDGE_STATE': {
-            soundEngine.gavelStamp();
-            setVisualState((prev) => applyEvent(prev, ev));
-            spawnCallout(
-              `bridge:${ev.bridgeId}`,
-              ev.state === 'barricaded'
-                ? 'BARRICADED'
-                : ev.state === 'soviet'
-                  ? 'SOVIET HELD'
-                  : 'BRIDGE OPEN',
-              ev.state === 'soviet' ? 'crimson' : 'gold'
-            );
-            await sleep(260);
-            break;
-          }
-
           case 'SET_CONTROL': {
             setVisualState((prev) => applyEvent(prev, ev));
             if (ev.control === 'revolutionary') {

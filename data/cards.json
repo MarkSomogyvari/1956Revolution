@@ -1,5 +1,5 @@
 {
-  "version": "2.0-streamlined",
+  "version": "3.0-streamlined-no-bridges",
   "revolutionary_deck": [
     {
       "id": "R01",
@@ -98,7 +98,7 @@
       "alarm": -1,
       "one_time": true,
       "is_friction": false,
-      "effect": "Remove 2 Soviet Armor units from Budapest. Gain 1 free Barricade action on any bridge or stronghold."
+      "effect": "Remove 2 Soviet Armor units from Budapest. Gain 1 free Fortify action on any Revolutionary stronghold."
     },
     {
       "id": "R10",
@@ -175,7 +175,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": false,
-      "effect": "Flip up to 2 Danube Bridges to Barricaded and add +1 Fortification to Szena Square or Corvin/Kilian."
+      "effect": "Add +1 Fortification (max 3) to up to 2 different Revolutionary strongholds in Budapest."
     },
     {
       "id": "R17",
@@ -219,7 +219,7 @@
       "alarm": 0,
       "one_time": false,
       "is_friction": true,
-      "effect": "Discard 1 random card from your hand. Units cannot move across Danube bridges this day."
+      "effect": "Discard 1 random card from your hand. Units cannot move across the Danube (between Buda and Pest) this day."
     }
   ],
   "soviet_phase1_deck": [
@@ -330,12 +330,14 @@
       "id": "W04",
       "name": "Bridgehead Push",
       "strength": 3,
-      "type": "Bridge Assault",
+      "type": "Budapest Assault",
       "target_priority": [
-        "open_bridge",
-        "barricaded_bridge"
+        "szena_square",
+        "buda_castle",
+        "moricz_zsigmond",
+        "parliament"
       ],
-      "effect": "If no Open bridge exists, flip a Barricaded bridge to Open. Otherwise flip an Open bridge to Soviet and place 1 Soviet Armor on one of its ends."
+      "effect": "Target first Revolutionary-controlled Buda stronghold (Szena Sq. -> Buda Castle -> Moricz Circus; fallback: Parliament). Place 1 Soviet Armor there and resolve a Strength-3 Soviet Attack."
     },
     {
       "id": "W05",
