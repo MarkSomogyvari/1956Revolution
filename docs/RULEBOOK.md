@@ -1,5 +1,5 @@
 # 1956: THE HUNGARIAN REVOLUTION
-### Official Tabletop Rulebook & Field Manual (v3.0 — Streamlined)
+### Official Tabletop Rulebook & Field Manual (v3.1 — Streamlined)
 
 > **Players:** 1 (Solo) · **Playing Time:** 30–40 Minutes · **Scale:** 13 Days (October 23 – November 4, 1956)
 > **System:** Card-Driven Urban Siege & Asymmetric Resistance
@@ -113,7 +113,7 @@ Reveal and resolve the date's Headline:
 
 ### 4.3 Step 3: Action Impulses
 Play **3 Impulses/day** in Phase 1, or **4 Impulses/day** in Phase 2:
-1. **Player Impulse:** Play 1 card for **Ops**, **Event**, or **Emergency Reserve** (discard for `1 Op`; non-Friction clears 1 condition or gains `+1 Supply` up to cap 5; Friction requires spending `1 Supply` to suppress its negative event). If hand is empty, Pass for `+1 Supply` (max 5).
+1. **Player Impulse:** Play 1 card from your hand using one of the **3 Impulse Actions** — **Ops**, **Event**, or **Emergency Reserve** *(detailed with examples in Section 5.0)*. If your hand is empty, **Pass** to gain `+1 Supply` (max `5`).
 2. **Soviet AI Impulse:** Flip top card of active Soviet AI Deck and resolve it (Section 7.0).
 
 ### 4.4 Step 4: Twilight (Radio Broadcast & Encirclement Upkeep)
@@ -131,7 +131,17 @@ Play **3 Impulses/day** in Phase 1, or **4 Impulses/day** in Phase 2:
 
 ---
 
-## 5.0 Revolutionary Action Menu (Spending Ops)
+## 5.0 Playing a Card: The 3 Impulse Actions
+
+During each **Player Impulse**, choose **1 card** from your hand and play it using one of the **3 actions** below: **Ops**, **Event**, or **Emergency Reserve**.
+
+### 5.1 Action 1: Play for Ops (Operations)
+
+- Discard the card to receive **Action Points (Ops)** equal to its printed **Ops Value (`1–3`)**.
+- Spend those Ops on one or more actions from the **Revolutionary Action Menu** below in any order (you may repeat actions; unspent Ops are lost at the end of the impulse).
+- The card's **Faction Tag** (*Students*, *Street Fighters*, *Workers*, or *Army*) applies its discount or bonus for the entire impulse.
+- Playing a card for Ops **ignores its Kremlin Alarm icon**.
+- **Friction Warning (`!`):** If you play a **Friction card** (`R07`, `R08`, `R13`, `R14`, `R19`, `R20`) for Ops, its negative Event triggers immediately *before* you spend its Ops (and `*` One-Time Friction cards are removed from the game).
 
 | Action | Base Cost | Rules & Limits | Faction Tag Bonus |
 | :--- | :---: | :--- | :--- |
@@ -141,6 +151,32 @@ Play **3 Impulses/day** in Phase 1, or **4 Impulses/day** in Phase 2:
 | **Assault / Ambush** | **2 Ops** | Attack an enemy-occupied node (Section 6.1). Requires local unpinned cubes OR adjacent connected unpinned Revolutionary stronghold. | **Street Fighters:** Costs **1 Op** and gains **`+2` combat** in *Corvin/Kilian* or *Széna Square*. **Army** *(if unlocked)*: **`+1` combat**. |
 | **Political Reform** | **2 Ops** | Requires **Parliament** held & unpinned. Gain **`+2 Legacy`**, **Kremlin Alarm `+1`**. Limit: `1/day`, `3/campaign`. | **Students:** Costs **1 Op**. |
 | **Sabotage Railways** | **1 Op** | Push a Soviet column **back 1 space** on any Hungary track (`position > 0`). | **Workers:** Also clears an ÁVH blockade on that track. |
+
+> **Example Play — Playing for Ops:**
+> Kremlin Alarm is at `6` (close to the hidden Phase 2 threshold). *Corvin/Kilian* holds `1` Rebel cube and `1` Soviet Armor disc (`0` Fortifications); adjacent *Csepel Island* holds `3` Rebel cubes (Revolutionary, unpinned). You play **`R02 Toppling the Stalin Statue`** (`2 Ops`, *Street Fighters*, `Alarm +1`) for **Ops**, discarding it and **ignoring** its `+1 Alarm` icon:
+> **Op 1 (`1 Op` — Move / Reinforce):** Move `2` Rebel cubes from *Csepel Island* into *Corvin/Kilian* (*Street Fighters* lets you move up to `3`, but you leave `1` behind so *Csepel Island* stays controlled; *Corvin/Kilian* now has `3` Rebels, within the `4`-cube cap).
+> **Op 2 (`1 Op` — Assault / Ambush):** Because the *Street Fighters* tag reduces Assault in *Corvin/Kilian* from `2 Ops` to `1 Op` and grants `+2` combat, you attack the Soviet Armor: `1d6 + 3` (local Rebels) `+ 1` (adjacent support from *Csepel Island*) `+ 1` (*Corvin/Kilian* Anti-Tank vs. Armor) `+ 2` (*Street Fighters* Ambush) = **`1d6 + 7`** vs. Target Defense `4 + 2` (Soviet Armor) = **`6`**. Even rolling a `1` yields `8 >= 6`, destroying the Soviet Armor and securing *Corvin/Kilian*.
+
+### 5.2 Action 2: Play for Event (Historical Effect)
+
+- Resolve the card's printed **Event Text** in full (you do **not** gain Ops from the card).
+- Immediately adjust **Kremlin Alarm** by the card's printed Alarm icon (`+1`, `+2`, or `-1`).
+- Check any printed prerequisite before playing (e.g., `R10` and `R15` require controlling *Parliament*; `R18` requires **Nov 4** and holding *Parliament* or *Radio Building*).
+- **One-Time Star (`*`):** If the card bears a star (`*`), **remove it from the game permanently** after resolving. Otherwise, place it in the Revolutionary Discard Pile. *(You never voluntarily play a Friction card solely for its Event.)*
+
+> **Example Play — Playing for Event:**
+> On Day 2 (Oct 24), *Corvin/Kilian* is still Neutral with `1` Rebel, and Kremlin Alarm is at `1`. You play **`R04 Pál Maléter Switches Sides`** (`3 Ops`, *Army*, `Alarm +1`, `*` One-Time) for its **Event** instead of taking `3 Ops`:
+> *Corvin/Kilian* immediately flips to Revolutionary control, you place **`1` Reformist Army cube** (Power `2`) there, and the **Reformist Army** pool unlocks (future *Army* cards can now mobilize the remaining `3` Army cubes and gain `+1` combat). You advance **Kremlin Alarm** from `1` to `2` (`+1`), and because `R04` is a `*` One-Time card, you **remove it from the game**.
+
+### 5.3 Action 3: Play for Emergency Reserve (Logistics & Crisis Control)
+
+- Discard the card (never removed from the game, even if marked `*`) to gain **`1 Op`** (usable on any `1-Op` action from the Action Menu) plus crisis/logistics support:
+  - **Non-Friction Card:** Automatically clear **`1` active board debuff** in priority order: (1) remove a `PINNED` marker from a stronghold (`R08`), else (2) clear *Buda–Pest Severed* (`R20`), else (3) clear *Radio Jammed*. If **no debuff is active**, gain **`+1 Supply`** (capped at `5`).
+  - **Friction Card (`!`):** Spend **`1 Supply`** to **suppress its negative Event** completely while still gaining **`1 Op`** (and clearing `1` active debuff if one is present; you do *not* gain `+1 Supply`). If you have **`0 Supply`**, the Friction Event still triggers before your `1 Op`.
+
+> **Example Play — Playing for Emergency Reserve:**
+> **Suppressing a Friction Card:** On Day 6, you draw **`R14 The Suez Crisis`** (`2 Ops`, *Friction*, `Alarm +2`). Playing it for Ops would spike Kremlin Alarm `+2` and permanently disable *Radio Building*'s Phase 2 AI-discard ability. Instead, you play `R14` as **Emergency Reserve**: you pay **`1 Supply`** to cancel the Event, discard `R14`, and spend the **`1 Op`** to **Fortify** *Parliament* (`+1 Fortification`).
+> **Generating Supply / Clearing a Debuff:** On Day 11 (Phase 2), *Győr* is blocked and you have only `1 Supply` heading into Twilight's `-2 Supply` Encirclement Upkeep. With no active debuffs on the board, you play **`R11 Transdanubian National Council`** (`2 Ops`) as **Emergency Reserve** — gaining **`+1 Supply`** (reaching `2 Supply` to cover upkeep without losing cubes) plus **`1 Op`** to **Fortify** *Corvin/Kilian*.
 
 ---
 
